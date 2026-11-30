@@ -1,7 +1,7 @@
 // Copia os imóveis PRONTOS à venda de imobiliárias com site na plataforma Tecimob para a Carteira, no mesmo formato das outras:
 //  - dados/<arq>.json          resumo de todos os imóveis (para o cruzamento com os clientes)
 //  - dados/<arq>/<codigo>.json detalhes + todas as fotos do anúncio (PDF, capa e descritivo)
-// Hoje: Entre Imóveis (entreimoveiscuritiba.com.br) e Urbanic Homes (urbanichomes.com.br), desde 08/11; V6 Imóveis (v6imoveis.com.br), desde 09/11.
+// Hoje: Entre Imóveis (entreimoveiscuritiba.com.br) e Urbanic Homes (urbanichomes.com.br), desde 08/11. (A V6 Imóveis saiu da Tecimob em 29/11: ver scripts/v6-import.mjs.)
 // A lista junta o sitemap (que o robots.txt indica) com as páginas "comprar/<tipo>/…" do site, porque o sitemap às vezes
 // deixa imóvel de fora; os dados vêm do __NEXT_DATA__ de cada página (props.initialState.property.data). O robots.txt proíbe
 // /api/ e os filtros da busca, que não são usados. Endereço e complemento são copiados como estão no cadastro (a Urbanic
@@ -11,9 +11,8 @@ import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
 
 const SITES = [
   { arq: 'entre', nome: 'Entre Imóveis', site: 'https://entreimoveiscuritiba.com.br' },
-  { arq: 'urbanic', nome: 'Urbanic Homes', site: 'https://urbanichomes.com.br' },
-  // desde 09/11; os códigos da V6 também têm letras ("AP0040", "LC0425")
-  { arq: 'v6', nome: 'V6 Imóveis', site: 'https://v6imoveis.com.br' }
+  { arq: 'urbanic', nome: 'Urbanic Homes', site: 'https://urbanichomes.com.br' }
+  // a V6 Imóveis esteve aqui de 09/11 a 26/11; em 29/11 ela saiu da Tecimob e passou a ser lida pelo scripts/v6-import.mjs
 ];
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
 const espera = ms => new Promise(s => setTimeout(s, ms));
