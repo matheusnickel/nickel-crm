@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const D = new URL('../dados/', import.meta.url);
-const ARQ = { j8: 'j8', j8loc: 'j8-locacao', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', urbanic: 'urbanic', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn' };
+const ARQ = { j8: 'j8', j8loc: 'j8-locacao', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec' };
 const COFRE = new URL('complementos.json', D);
 const temNum = en => /,\s*\S+$/.test(String(en || ''));
 const t = s => String(s || '').trim();
@@ -56,4 +56,4 @@ for (const [src, arq] of Object.entries(ARQ)) {
 }
 await writeFile(COFRE, JSON.stringify({ atualizadoEm: new Date().toISOString(), total: Object.keys(cofre).length, c: Object.fromEntries(Object.entries(cofre).sort((a, b) => a[0] < b[0] ? -1 : 1)) }));
 const conta = p => Object.keys(cofre).filter(k => k.startsWith(p + ':') && cofre[k].cp).length;
-console.log(`Cofre de complementos: ${Object.keys(cofre).length} anúncios (J8 ${conta('j8')}, locação ${conta('j8loc')}, SIS3 ${conta('sis3')}, My Broker ${conta('mybroker')}); preenchidos agora: ${preenchidos}.`);
+console.log(`Cofre de complementos: ${Object.keys(cofre).length} anúncios (J8 ${conta('j8')}, locação ${conta('j8loc')}, SIS3 ${conta('sis3')}, My Broker ${conta('mybroker')}, Habitec ${conta('habitec')}); preenchidos agora: ${preenchidos}.`);

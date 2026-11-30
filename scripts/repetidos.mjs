@@ -12,13 +12,15 @@
 // A Pilar fica por último: tem foto boa (2048×1365), mas com marca d'água, e não mostra o endereço.
 // 08/11: Entre Imóveis e Urbanic (1920×1280) depois da Casa Prates; Baltazzar (1280×853, sem endereço) junto da Zireh.
 // 09/11: V6 Imóveis (mesma plataforma da Entre, rua quase sempre sem número) depois da Urbanic.
+// 29/11: a Urbanic saiu (pedido do Matheus).
+// 29/11: Habitec (rua, número e complemento; fotos 1200×1200 com marca d'água) depois da NN, antes da My Broker.
 import { readFile, writeFile } from 'node:fs/promises';
 
 // 26/11: antes de tudo, o cofre de complementos (o que já tivemos nunca se perde; ver scripts/complementos.mjs)
 await import('./complementos.mjs');
 
-const ORDEM = ['j8', 'sis3', 'arya', 'gon', 'prates', 'corretare', 'entre', 'urbanic', 'v6', 'zireh', 'nn', 'mybroker', 'pilar'];
-const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', urbanic: 'urbanic', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn' };
+const ORDEM = ['j8', 'sis3', 'arya', 'gon', 'prates', 'corretare', 'entre', 'v6', 'zireh', 'nn', 'habitec', 'mybroker', 'pilar'];
+const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec' };
 const OUT = new URL('../dados/repetidos.json', import.meta.url);
 
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
