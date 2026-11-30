@@ -1897,10 +1897,12 @@ function linkParaCliente(btn, k, cliId) {
 }
 // 23/11 (pedido dele): o texto do botão "Descritivo link" é UMA frase só, igual para todos: "Caroliny, essa casa está dentro do
 // que você busca?" (só mudam o nome e o tipo do imóvel; sem cliente, sem o nome). Saíram o gancho "lembrei de você" e as variações.
+// 30/11 (pedido dele): vêm DUAS mensagens separadas por uma linha em branco, sem "opção 1/2": a 1ª para o primeiro contato e a 2ª,
+// de acompanhamento, para cliente com quem ele já conversa ("senão vira interrogatório"). Ele apaga uma das duas no WhatsApp.
 function mensagemDoLink(c, d) {
   const tipo = { Casa: 'essa casa', Apartamento: 'esse apartamento', Cobertura: 'essa cobertura', Terreno: 'esse terreno' }[GRUPO[d.tc]] || 'esse imóvel';
-  const frase = tipo + ' está dentro do que você busca?';
-  return c ? `${nomeProprio(firstName(c.nome))}, ${frase}` : frase.replace(/^./, x => x.toUpperCase());
+  const comNome = s => c ? `${nomeProprio(firstName(c.nome))}, ${s}` : s.replace(/^./, x => x.toUpperCase());
+  return comNome(tipo + ' está dentro do que você busca?') + '\n\n' + comNome('dá uma olhada n' + tipo + ' e me diz o que achou.');
 }
 // botão "Descritivo link": como o descritivo do PDF, o 1º toque prepara o imóvel se ainda não carregou
 function copiarMsgLink(btn, k, cliId) {
@@ -5788,7 +5790,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-11-30b';
+const VERSAO = '2026-11-30c';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
