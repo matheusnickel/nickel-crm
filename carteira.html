@@ -206,6 +206,7 @@ input:focus,textarea:focus{border-color:var(--tq);box-shadow:0 0 0 4px rgba(124,
 .j8c .t2{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .j8c .sp{font-size:13px;color:var(--text2);margin-top:2px}
 .j8c .pr{font-weight:300;font-size:22px;line-height:1.2;margin-top:4px}
+.j8c .pr .m2{font-size:13px;font-weight:400;color:var(--text2);margin-left:10px;letter-spacing:.02em;white-space:nowrap}
 .j8top{display:flex;gap:14px}
 .ultc{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:8px;padding:4px 11px}
 .ultc.warn{color:var(--warn);background:var(--warnbg)}
@@ -834,6 +835,7 @@ nav.bnav button{min-width:0}
   .chips.sm .chip{padding:6px 12px;font-size:12.5px}
   .j8c .t1{font-size:14px}
   .j8c .pr{font-size:20px}
+  .j8c .pr .m2{display:block;margin:3px 0 0}
   .sh-h{padding:20px 16px 16px;gap:13px}.sh-b{padding:20px 16px}.sh-f{padding-left:16px;padding-right:16px}
   .sh-h h2{font-size:25px;overflow-wrap:normal}
   .av.lg{width:62px;height:62px}.av.lg span{width:48px;height:48px;font-size:16px}
@@ -2317,6 +2319,8 @@ async function copiarDescritivo(btn, c) {
   catch (e) { btn.innerHTML = original; toast('Não consegui preparar o descritivo agora.'); }
 }
 
+// 30/11 (pedido dele): valor do m² (venda ÷ área privativa) ao lado do preço, só nos imóveis da ficha destas clientes
+const COM_M2 = new Set(['cmx3g8njwa0dk' /* Bruna Perini */]);
 function j8Card(i, c) {
   const tipo = i.rot || i.t;
   const grupo = GRUPO[i.tc], ehCasa = grupo === 'Casa';
@@ -2340,7 +2344,7 @@ function j8Card(i, c) {
         const sai = m < SEGURA_MIN ? ` · sai dos Novos em ${Math.max(1, Math.ceil(SEGURA_MIN - m))} min` : '';
         return e ? `<div class="env8">✓ Enviado para ${esc(nomeProprio(firstName(c.nome)))} em ${fmtShort(e.data)}${por}${sai}</div>` : '';
       })()}${(i.irmaos || []).length ? `<div class="dupl">Também anunciado ${listaPt([...new Set(i.irmaos.map(k => IMOVEL.get(k)).filter(Boolean).map(x => 'na ' + EST[x.src].nome))])}</div>` : ''}${selos.length || ehNovo(i) ? `<div class="selos">${ehNovo(i) ? `<span class="nv">Novo · ${entrouTxt(i)}</span>` : ''}${selos.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
-        <div class="pr">${!i.p ? 'Preço sob consulta' : ehLocacao(i) ? 'R$ ' + Math.round(i.p).toLocaleString('pt-BR') + '/mês' : fmtValor(i.p)}</div></div>
+        <div class="pr">${!i.p ? 'Preço sob consulta' : ehLocacao(i) ? 'R$ ' + Math.round(i.p).toLocaleString('pt-BR') + '/mês' : fmtValor(i.p)}${c && COM_M2.has(c.id) && i.p && i.a && !ehLocacao(i) ? `<small class="m2">R$ ${Math.round(i.p / i.a).toLocaleString('pt-BR')}/m² privativo</small>` : ''}</div></div>
     </div>
     <div class="j8act">
       <div class="cpl end${i.en ? '' : ' vazio'}"><span>Endereço</span>${i.en ? `<b>${esc(i.en)}</b>` : 'Não informado'}</div>
@@ -5799,7 +5803,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-11-30f';
+const VERSAO = '2026-11-30g';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
