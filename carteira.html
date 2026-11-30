@@ -1335,8 +1335,8 @@ function updateSync() {
 // ── ESTADO DA TELA ──
 const ui = {
   tab: 'clientes',
-  i: { q: '', fonte: 'todas', tipo: '', quartos: 0, vmin: 0, vmax: 0, ordem: 'maior', n: 20, mais: false, novos: false, op: [] }, // aba Imóveis (novos = só os que entraram nos últimos 30 dias)
-  l: { q: '', fonte: 'todas', tipo: '', quartos: 0, vmin: 0, vmax: 0, ordem: 'maior', n: 20, mais: false, op: [] }, // aba Locação
+  i: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, ordem: 'maior', n: 20, mais: false, novos: false, op: [] }, // aba Imóveis (novos = só os que entraram nos últimos 30 dias)
+  l: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, ordem: 'maior', n: 20, mais: false, op: [] }, // aba Locação
   c: { q: '', f: 'ativos', modo: lsGet('carteira_modo', 'quadro') }, // modo: quadro de etapas ou lista (fica salvo neste aparelho)
   m: { p: 30, g: '', e: 'dia' }, // métricas: período em dias, família de imóvel ('' = todas) e envios por dia/semana/mês
   capaDe: null,      // imóvel ("j8:12345") com a grade de fotos aberta para escolher a capa do book
@@ -2415,6 +2415,7 @@ function renderImoveis() {
       <div><span class="lbl">Bairro</span><div class="ta"><input id="i-bairro" class="${f.bairro ? 'has-x' : ''}" value="${f.bairro && bairrosI()[f.bairro] ? esc(bairrosI()[f.bairro].nome) : ''}" placeholder="Digite o bairro e escolha na lista" autocomplete="off" aria-label="Bairro">${f.bairro ? '<button class="x" data-act="i-bairro-x" aria-label="Tirar o bairro">×</button>' : ''}<div class="dd hidden" id="i-bairro-dd"></div></div></div>
       <div><span class="lbl">Valor</span><div class="row-s" style="margin-top:0;flex-wrap:nowrap"><input id="i-vmin" inputmode="numeric" placeholder="De" value="${din(f.vmin)}" aria-label="Valor mínimo"><span class="muted">a</span><input id="i-vmax" inputmode="numeric" placeholder="Até" value="${din(f.vmax)}" aria-label="Valor máximo"></div></div>
       <div><span class="lbl">Quartos (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4].map(n => chip('i-quartos', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
+      <div><span class="lbl">Vagas (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4, 5].map(n => chip('i-vagas', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
       <div><span class="lbl">Ordenar</span><div class="chips sm">${I_ORDENS.map(([k, l]) => chip('i-ordem', k, l)).join('')}</div></div>
     </div></details>`;
   renderImoveisLista();
@@ -2459,6 +2460,7 @@ function imoveisFiltrados() {
   if (f.tipo) l = l.filter(i => i.tc === f.tipo);
   if (f.bairro) l = l.filter(i => i.b && bkey(i.b) === f.bairro);
   if (f.quartos) l = l.filter(i => i.q >= f.quartos);
+  if (f.vagas) l = l.filter(i => i.v >= f.vagas); // 30/11, pedido dele: vagas de garagem no mínimo (1+ a 5+)
   const mobs = f.op.filter(x => x !== 'ch'); if (mobs.length) l = l.filter(i => mobs.includes(i.mo));
   if (f.op.includes('ch')) l = l.filter(i => i.ch && ehApto(i));
   if (f.vmin) l = l.filter(i => i.p >= f.vmin);
@@ -5695,6 +5697,7 @@ document.addEventListener('click', e => {
     case 'i-ent': ui.i.entD = v; ui.i.n = I_PASSO; renderImoveisLista(); break;
     case 'i-op': { const o = filtroI().op, k = o.indexOf(v); if (k >= 0) o.splice(k, 1); else o.push(v); filtroI().n = I_PASSO; renderImoveis(); break; }
     case 'i-quartos': filtroI().quartos = +v; filtroI().n = I_PASSO; renderImoveis(); break;
+    case 'i-vagas': filtroI().vagas = +v; filtroI().n = I_PASSO; renderImoveis(); break;
     case 'i-mais': filtroI().n += I_PASSO; renderImoveisLista(); break;
     case 'tema': $('#menu-tema').classList.toggle('hidden'); break;
     case 'tema-set': aplicaTema(v); lsSet('carteira_tema', v); menu.classList.add('hidden'); $('#menu-tema').classList.add('hidden'); break;
@@ -5796,7 +5799,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-11-30e';
+const VERSAO = '2026-11-30f';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
