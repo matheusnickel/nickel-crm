@@ -118,6 +118,8 @@ console.log(`${todos.length} anúncios · ${grupos.length} imóveis repetidos ·
 console.log('fica de quem:', fica);
 console.log('sai de quem:', sai);
 
+// 30/11: o terreno das casas que a imobiliária não informa (texto do anúncio ou o mesmo imóvel em outra), para o filtro de terreno mínimo
+await import('./terrenos.mjs');
 // depois dos repetidos: grava quando cada imóvel entrou (dados/entradas.json), para o "Entraram nos últimos 30 dias"
 await import('./entradas.mjs');
 // churrasqueira no apartamento e mobília pelo texto do anúncio (dados/opcionais.json), para os filtros

@@ -1694,8 +1694,9 @@ function j8Score(c, i) {
   if (c.areaMin && i.a && i.a < c.areaMin * 0.9) return -1;
   if (c.areaMax && i.a > c.areaMax * 1.15) return -1;
   const usaTerreno = c.terrenoMin && (grupo === 'Casa' || grupo === 'Terreno');
-  // terreno até 10% menor; a Gonçalves quase nunca informa o terreno: sem a informação, não descarta (só não ganha pontos)
-  if (usaTerreno && (i.at ? i.at < c.terrenoMin * 0.9 : i.src !== 'gon')) return -1;
+  // terreno até 10% menor. Sem o terreno, não passa (30/11, pedido dele: a Claudia pediu 800 m² e vinha casa da Gonçalves sem terreno;
+  // antes a Gonçalves passava "na dúvida"). O terreno que falta vem do texto do anúncio ou do mesmo imóvel em outra imobiliária: scripts/terrenos.mjs
+  if (usaTerreno && !(i.at >= c.terrenoMin * 0.9)) return -1;
   if (c.situacao.length && !c.situacao.includes(i.ob)) return -1;          // pronto / na planta
   if (c.mobilia.length && !c.mobilia.includes(i.mo)) return -1;            // mobiliado / semi
   if (c.opcionais.includes('ch') && i.ch === '' && ehApto(i)) return -1;   // churrasqueira no apartamento (casa não é filtrada)
@@ -5748,7 +5749,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-11-29b';
+const VERSAO = '2026-11-30a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
