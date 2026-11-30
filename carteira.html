@@ -2405,7 +2405,7 @@ function renderImoveis() {
     <div class="chips sm">${['', ...TIPOS].map(t => chip('i-tipo', t, t || 'Todos os tipos')).join('')}</div>
     <div class="chips sm" id="i-ops">${[['ch', 'Churrasqueira no apto'], ...MOBILIAS].map(([k, l]) => `<button class="chip${f.op.includes(k) ? ' on' : ''}" data-act="i-op" data-v="${k}" aria-pressed="${f.op.includes(k)}">${l}</button>`).join('')}</div>
     <details class="imais"${f.mais ? ' open' : ''}><summary>Mais filtros${f.bairro && bairrosI()[f.bairro] ? ` <span class="imais-on">· ${esc(bairrosI()[f.bairro].nome)}</span>` : ''}</summary><div class="imais-b">
-      <div><span class="lbl">Bairro</span><select id="i-bairro" aria-label="Bairro"><option value="">Todos os bairros</option>${Object.entries(bairrosI()).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'pt-BR')).map(([k, x]) => `<option value="${esc(k)}"${f.bairro === k ? ' selected' : ''}>${esc(x.nome)} (${x.n})</option>`).join('')}</select></div>
+      <div><span class="lbl">Bairro</span><div class="ta"><input id="i-bairro" class="${f.bairro ? 'has-x' : ''}" value="${f.bairro && bairrosI()[f.bairro] ? esc(bairrosI()[f.bairro].nome) : ''}" placeholder="Digite o bairro e escolha na lista" autocomplete="off" aria-label="Bairro">${f.bairro ? '<button class="x" data-act="i-bairro-x" aria-label="Tirar o bairro">×</button>' : ''}<div class="dd hidden" id="i-bairro-dd"></div></div></div>
       <div><span class="lbl">Valor</span><div class="row-s" style="margin-top:0;flex-wrap:nowrap"><input id="i-vmin" inputmode="numeric" placeholder="De" value="${din(f.vmin)}" aria-label="Valor mínimo"><span class="muted">a</span><input id="i-vmax" inputmode="numeric" placeholder="Até" value="${din(f.vmax)}" aria-label="Valor máximo"></div></div>
       <div><span class="lbl">Quartos (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4].map(n => chip('i-quartos', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
       <div><span class="lbl">Ordenar</span><div class="chips sm">${I_ORDENS.map(([k, l]) => chip('i-ordem', k, l)).join('')}</div></div>
@@ -2422,9 +2422,30 @@ function bairrosI() {
     (nomes[k] ||= {})[i.b] = ((nomes[k] || {})[i.b] || 0) + 1;
     if (i.ci && norm(i.ci) !== 'curitiba') x.ci = i.ci;
   });
-  for (const [k, x] of Object.entries(out)) { const nome = Object.entries(nomes[k]).sort((a, b) => b[1] - a[1])[0][0]; x.nome = x.cwb * 2 >= x.n || !x.ci || norm(x.ci) === norm(nome) ? nome : `${nome} · ${x.ci}`; }
+  for (const [k, x] of Object.entries(out)) {
+    const nome = Object.entries(nomes[k]).sort((a, b) => b[1] - a[1])[0][0]; x.nome = x.cwb * 2 >= x.n || !x.ci || norm(x.ci) === norm(nome) ? nome : `${nome} · ${x.ci}`;
+    x.base = nome; x.nomes = [...new Set([nome, ...Object.keys(nomes[k]), ...(ALIASES.find(g => g.some(a => bkey(a) === k)) || [])])]; // "Ecoville" acha o Mossunguê
+  }
   return out;
 }
+// 30/11, pedido dele: o bairro da aba Imóveis é digitado, como no cadastro do cliente; a lista só aparece depois de digitar (antes era
+// uma lista com todos os bairros do estoque, que poluía). Até 8 sugestões, quem começa com o que foi digitado primeiro.
+function iBairroSugestoes(q) {
+  const n = norm(q); if (!n) return [];
+  return Object.entries(bairrosI()).map(([k, x]) => {
+    const v = x.nomes.filter(s => norm(s).includes(n)).sort((a, b) => norm(b).startsWith(n) - norm(a).startsWith(n))[0];
+    return v && { k, x, v, ini: norm(v).startsWith(n) };
+  }).filter(Boolean).sort((a, b) => (b.ini - a.ini) || (b.x.n - a.x.n)).slice(0, 8)
+    .map(({ k, x, v }) => ({ k, n: x.n, rot: norm(v) === norm(x.base) ? x.nome : `${v} (${x.nome})`, v }));
+}
+function iBairroMostra(act = -1) {
+  const inp = $('#i-bairro'), dd = $('#i-bairro-dd'); if (!inp || !dd) return;
+  const q = inp.value.trim(), l = iBairroSugestoes(q);
+  dd.innerHTML = q && !l.length ? '<div class="opt" style="cursor:default"><span class="muted">Nenhum imóvel nesse bairro</span></div>'
+    : l.map((o, i) => `<div class="opt${i === act ? ' act' : ''}" data-k="${esc(o.k)}"><span>${hl(o.rot, q)}</span><span class="n">${o.n} ${plural(o.n, 'imóvel', 'imóveis')}</span></div>`).join('');
+  dd.classList.toggle('hidden', !q);
+}
+function iBairroEscolhe(k) { const f = filtroI(); f.bairro = k; f.n = I_PASSO; f.mais = true; renderImoveis(); }
 function imoveisFiltrados() {
   const f = filtroI(), palavras = norm(f.q).split(/\s+/).filter(Boolean);
   let l = (naLocacao() ? [LOCACAO.id] : f.fonte === 'todas' ? ESTOQUES.map(e => e.id) : [f.fonte]).flatMap(id => estoque[id] ? estoque[id].imoveis : []).filter(i => i.tc);
@@ -5679,6 +5700,7 @@ document.addEventListener('click', e => {
     case 'm-col': leColuna(el); break;
     case 'f-tipo': { const i = form.tipos.indexOf(v); if (i >= 0) form.tipos.splice(i, 1); else form.tipos.push(v); $('#e-tipos').textContent = ''; renderFormChips(); break; }
     case 'f-bairro-rm': form.bairros = form.bairros.filter(b => b !== el.dataset.b); renderFormChips(); break;
+    case 'i-bairro-x': { const f = filtroI(); f.bairro = ''; f.n = I_PASSO; renderImoveis(); const inp = $('#i-bairro'); if (inp) inp.focus(); break; }
     case 'f-quartos': form.quartos = +v; renderFormChips(); break;
     case 'f-vagas': form.vagas = +v; renderFormChips(); break;
     case 'f-sit': case 'f-mob': case 'f-op': { const arr = a === 'f-sit' ? form.situacao : a === 'f-op' ? form.opcionais : form.mobilia; const k = arr.indexOf(v); if (k >= 0) arr.splice(k, 1); else arr.push(v); renderFormChips(); break; }
@@ -5735,7 +5757,24 @@ function bindBuscas() {
     if (e.target.id === 'v-q') { ui.vis.q = e.target.value; const c = byId(ui.vis.id), r = $('#v-res'); if (c && r) r.innerHTML = visResultados(c); }
     if (e.target.id === 'v-data') ui.vis.data = e.target.value;
   });
-  document.addEventListener('change', e => { if (e.target.id !== 'i-bairro') return; filtroI().bairro = e.target.value; filtroI().n = I_PASSO; renderImoveis(); });
+  // bairro da aba Imóveis: digita → sugestões (iBairroSugestoes); toca/Enter escolhe; apagar tudo tira o filtro
+  let iBAct = -1;
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'i-bairro') return; iBAct = -1; iBairroMostra();
+    const f = filtroI(); if (!e.target.value.trim() && f.bairro) { f.bairro = ''; f.n = I_PASSO; renderImoveisLista(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.id !== 'i-bairro') return;
+    const items = [...$('#i-bairro-dd').querySelectorAll('.opt[data-k]')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!items.length) return; e.preventDefault(); iBAct = (iBAct + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; iBairroMostra(iBAct); }
+    else if (e.key === 'Enter') { e.preventDefault(); const o = items[iBAct >= 0 ? iBAct : 0]; if (o) iBairroEscolhe(o.dataset.k); }
+    else if (e.key === 'Escape') $('#i-bairro-dd').classList.add('hidden');
+  });
+  document.addEventListener('mousedown', e => { const o = e.target.closest && e.target.closest('#i-bairro-dd .opt[data-k]'); if (!o) return; e.preventDefault(); iBairroEscolhe(o.dataset.k); });
+  document.addEventListener('focusout', e => {
+    if (e.target.id !== 'i-bairro') return;
+    setTimeout(() => { const dd = $('#i-bairro-dd'); if (dd) dd.classList.add('hidden'); const f = filtroI(), inp = $('#i-bairro'); if (inp && document.activeElement !== inp && f.bairro && bairrosI()[f.bairro] && inp.value.trim() !== bairrosI()[f.bairro].nome) inp.value = bairrosI()[f.bairro].nome; }, 160);
+  });
   document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('imais')) filtroI().mais = e.target.open; }, true);
   $('#c-q').addEventListener('input', e => { ui.c.q = e.target.value; renderClientes(); });
 }
@@ -5749,7 +5788,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-11-30a';
+const VERSAO = '2026-11-30b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
