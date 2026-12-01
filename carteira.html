@@ -1905,11 +1905,12 @@ function mensagemDoLink(c, d) {
   const tipo = { Casa: 'essa casa', Apartamento: 'esse apartamento', Cobertura: 'essa cobertura', Terreno: 'esse terreno' }[GRUPO[d.tc]] || 'esse imóvel';
   const comNome = s => c ? `${nomeProprio(firstName(c.nome))}, ${s}` : s.replace(/^./, x => x.toUpperCase());
   // a 2ª, mais profissional (ele achou a primeira versão simples demais): fala das opções enviadas e pede um retorno
-  const [plural, eles] = { Casa: ['casas', 'elas'], Apartamento: ['apartamentos', 'eles'], Cobertura: ['coberturas', 'elas'], Terreno: ['terrenos', 'eles'] }[GRUPO[d.tc]] || ['imóveis', 'eles'];
+  // 01/12 (pedido dele, textos dele): as três mensagens trocadas por estas; só mudam o nome, o tipo, o plural e o gênero
+  const [plural, fem] = { Casa: ['casas', true], Apartamento: ['apartamentos', false], Cobertura: ['coberturas', true], Terreno: ['terrenos', false] }[GRUPO[d.tc]] || ['imóveis', false];
+  const art = fem ? 'a' : 'o', sing = tipo.split(' ').slice(1).join(' ');
   return comNome(tipo + ' está dentro do que você busca?') + '\n\n'
-    + comNome(`dá uma olhada com calma n${eles === 'elas' ? 'as' : 'os'} ${plural} que te enviei e depois me dá um feedback, se ${eles} estão alinhad${eles === 'elas' ? 'as' : 'os'} com o que você procura.`) + '\n\n'
-    // a 3ª (30/11, texto dele): o mesmo pedido de retorno, para UM imóvel só
-    + comNome(`dá uma olhada com calma ${tipo.startsWith('essa') ? 'na' : 'no'} ${tipo.split(' ').slice(1).join(' ')} que te enviei e depois me dá um feedback.`);
+    + comNome(`veja com calma ${art}s ${plural} que te enviei. ${fem ? 'Alguma delas' : 'Algum deles'} se aproxima do que você procura?`) + '\n\n'
+    + comNome(`veja com calma ${art} ${sing} que te enviei. Depois, me conte o que achou.`);
 }
 // botão "Descritivo link": como o descritivo do PDF, o 1º toque prepara o imóvel se ainda não carregou
 function copiarMsgLink(btn, k, cliId) {
@@ -5803,7 +5804,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-11-30g';
+const VERSAO = '2026-12-01a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
