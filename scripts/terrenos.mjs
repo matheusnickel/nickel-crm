@@ -9,7 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const D = new URL('../dados/', import.meta.url);
-const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko' };
+const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym' };
 const CASA = t => /casa|sobrado/i.test(String(t || '')) && !/comercial/i.test(String(t || ''));
 const num = s => +String(s).replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.') || 0;
 export function terrenoDoTexto(txt) {

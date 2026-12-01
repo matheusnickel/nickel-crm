@@ -1432,7 +1432,13 @@ const ESTOQUES_TODOS = [
   { id: 'habitec', nome: 'Habitec', arq: 'dados/habitec.json', det: 'dados/habitec/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
   // desde 01/12. Úniko Imóveis (unikoimoveis.com.br): tudo à venda em Curitiba (sem studio, loft e flat); lançamentos como "na planta".
   // Mostra rua, número e complemento
-  { id: 'uniko', nome: 'Úniko', arq: 'dados/uniko.json', det: 'dados/uniko/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
+  { id: 'uniko', nome: 'Úniko', arq: 'dados/uniko.json', det: 'dados/uniko/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
+  // desde 01/12. Baum Haus (baumhaus.com.br): tudo à venda em Curitiba, inclusive os da rede de parceiras (código com sufixo); rua,
+  // número e complemento
+  { id: 'baumhaus', nome: 'Baum Haus', arq: 'dados/baumhaus.json', det: 'dados/baumhaus/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
+  // desde 01/12. SYM Imóveis (symimoveis.com.br): tudo à venda em Curitiba; rua e número, SEM complemento; ~6 fotos por imóvel
+  // (a galeria completa é proibida pelo robots.txt deles)
+  { id: 'sym', nome: 'SYM', arq: 'dados/sym.json', det: 'dados/sym/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
 ];
 // cada login vê só as imobiliárias dele (Felipe: só a J8)
 const ESTOQUES = ESTOQUES_TODOS.filter(e => !PERFIL.estoques || PERFIL.estoques.includes(e.id));
@@ -2332,7 +2338,11 @@ function j8Card(i, c) {
   const selos = [i.ob === 'p' ? 'Na planta' : '', { s: 'Mobiliado', m: 'Semi-mobiliado' }[i.mo] || '', ehApto(i) && { c: 'Churrasqueira a carvão', x: 'Churrasqueira' }[i.ch] || ''].filter(Boolean);
   // complemento e bloco copiados exatamente como estão no cadastro (a A. Gonçalves só informa o bloco); o rótulo diz de que é
   const deQue = { Apartamento: 'do apartamento', Cobertura: 'da cobertura', Casa: 'da casa', Terreno: 'do terreno' }[grupo] || 'do imóvel';
-  const unid = i.cp ? `<b>${esc(i.cp)}</b>${i.bl ? `<small>Bloco: ${esc(i.bl)}</small>` : ''}` : i.bl ? `<b>Bloco: ${esc(i.bl)}</b>` : '';
+  // 01/12 (pedido dele: "precisamos de mais complemento"): sem complemento aqui, vale o do mesmo imóvel anunciado em outra imobiliária
+  // só número de unidade de verdade ("702", "41A") ou bloco; texto ("Casa de rua", "Casa nova" da My Broker) não serve
+  const irm = !i.cp && !i.bl && (i.irmaos || []).map(k => IMOVEL.get(k)).find(x => x && (/^\d{1,5}\s?[A-Z]?$/.test(String(x.cp || '').trim()) || (!x.cp && x.bl)));
+  const U = irm || i, pela = irm ? `<small>pela ${esc(EST[irm.src].nome)}</small>` : '';
+  const unid = U.cp ? `<b>${esc(U.cp)}</b>${U.bl ? `<small>Bloco: ${esc(U.bl)}</small>` : ''}${pela}` : U.bl ? `<b>Bloco: ${esc(U.bl)}</b>${pela}` : '';
   // complemento e bloco: só no login master (Matheus); no do Felipe a caixa nem aparece
   return `<div class="j8c">
     <div class="j8top">
@@ -5807,7 +5817,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-01b';
+const VERSAO = '2026-12-01d';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });

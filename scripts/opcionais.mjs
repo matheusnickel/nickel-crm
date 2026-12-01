@@ -9,7 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const D = new URL('../dados/', import.meta.url);
-const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', j8loc: 'j8-locacao' };
+const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', j8loc: 'j8-locacao' };
 const APTO = t => /^(apartamento|cobertura)/i.test(String(t || '')), SEM_CAMPO = new Set(['mybroker']);
 const norm = s => String(s || '').replace(/&sup2;/g, '2').replace(/&[a-z]+;/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
