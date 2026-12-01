@@ -1429,7 +1429,10 @@ const ESTOQUES_TODOS = [
   // Mercês, Água Verde, Portão e Vista Alegre, e casas e sobrados (de rua e em condomínio) na região do Campo Comprido, Santa Quitéria e
   // Portão, no Santo Inácio e no Vista Alegre.
   // Mostra rua, número e complemento; fotos com a marca d'água deles
-  { id: 'habitec', nome: 'Habitec', arq: 'dados/habitec.json', det: 'dados/habitec/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
+  { id: 'habitec', nome: 'Habitec', arq: 'dados/habitec.json', det: 'dados/habitec/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
+  // desde 01/12. Úniko Imóveis (unikoimoveis.com.br): tudo à venda em Curitiba (sem studio, loft e flat); lançamentos como "na planta".
+  // Mostra rua, número e complemento
+  { id: 'uniko', nome: 'Úniko', arq: 'dados/uniko.json', det: 'dados/uniko/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
 ];
 // cada login vê só as imobiliárias dele (Felipe: só a J8)
 const ESTOQUES = ESTOQUES_TODOS.filter(e => !PERFIL.estoques || PERFIL.estoques.includes(e.id));
@@ -5804,7 +5807,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-01a';
+const VERSAO = '2026-12-01b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
