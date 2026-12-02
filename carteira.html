@@ -1707,7 +1707,8 @@ function j8Score(c, i) {
   const usaTerreno = c.terrenoMin && (grupo === 'Casa' || grupo === 'Terreno');
   // terreno até 10% menor. Sem o terreno, não passa (30/11, pedido dele: a Claudia pediu 800 m² e vinha casa da Gonçalves sem terreno;
   // antes a Gonçalves passava "na dúvida"). O terreno que falta vem do texto do anúncio ou do mesmo imóvel em outra imobiliária: scripts/terrenos.mjs
-  if (usaTerreno && !(i.at >= c.terrenoMin * 0.9)) return -1;
+  // 02/12 (pedido dele, "seja fiel ao filtro"): terreno mínimo é mínimo mesmo, sem os 10% de folga
+  if (usaTerreno && !(i.at >= c.terrenoMin)) return -1;
   if (c.situacao.length && !c.situacao.includes(i.ob)) return -1;          // pronto / na planta
   if (c.mobilia.length && !c.mobilia.includes(i.mo)) return -1;            // mobiliado / semi
   if (c.opcionais.includes('ch') && i.ch === '' && ehApto(i)) return -1;   // churrasqueira no apartamento (casa não é filtrada)
@@ -2435,7 +2436,7 @@ function renderImoveis() {
       <div><span class="lbl">Bairro</span><div class="ta"><input id="i-bairro" class="${f.bairro ? 'has-x' : ''}" value="${f.bairro && bairrosI()[f.bairro] ? esc(bairrosI()[f.bairro].nome) : ''}" placeholder="Digite o bairro e escolha na lista" autocomplete="off" aria-label="Bairro">${f.bairro ? '<button class="x" data-act="i-bairro-x" aria-label="Tirar o bairro">×</button>' : ''}<div class="dd hidden" id="i-bairro-dd"></div></div></div>
       <div><span class="lbl">Valor</span><div class="row-s" style="margin-top:0;flex-wrap:nowrap"><input id="i-vmin" inputmode="numeric" placeholder="De" value="${din(f.vmin)}" aria-label="Valor mínimo"><span class="muted">a</span><input id="i-vmax" inputmode="numeric" placeholder="Até" value="${din(f.vmax)}" aria-label="Valor máximo"></div></div>
       <div><span class="lbl">Quartos (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4].map(n => chip('i-quartos', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
-      <div><span class="lbl">Vagas (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4, 5].map(n => chip('i-vagas', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
+      <div><span class="lbl">Vagas (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4, 5, 6].map(n => chip('i-vagas', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
       <div><span class="lbl">Ordenar</span><div class="chips sm">${I_ORDENS.map(([k, l]) => chip('i-ordem', k, l)).join('')}</div></div>
     </div></details>`;
   renderImoveisLista();
@@ -4691,7 +4692,8 @@ const VZ_TESTE = {
   // o teto aceita até 10% acima, como no cruzamento com os clientes; "de 3 milhões e 400" = 10% para cima ou para baixo
   preco: (i, Q, t = .1) => { const p = Q.preco; if (!i.p) return false; return p.perto ? Math.abs(i.p / p.perto - 1) <= t : (!p.max || i.p <= p.max * (1 + (Q.loc ? 0 : t))) && (!p.min || i.p >= p.min * (t > .1 ? 1 - t : 1)); },
   area: (i, Q, t = .03) => { const a = Q.area; if (!i.a) return false; return a.perto ? Math.abs(i.a - a.perto) <= Math.max(2, a.perto * t) : (!a.max || i.a <= a.max * (1 + t)) && (!a.min || i.a >= a.min * (1 - t)); },
-  terreno: (i, Q, t = .1) => { const a = Q.terreno; if (!i.at) return false; return (!a.perto || i.at >= a.perto * (1 - t)) && (!a.max || i.at <= a.max * (1 + t)) && (!a.min || i.at >= a.min * (1 - t / 2)); },
+  // 02/12 (pedido dele): terreno nunca abaixo do que ele falou ("terreno de 600" = 600 ou mais); só o teto tem folga
+  terreno: (i, Q, t = .1) => { const a = Q.terreno; if (!i.at) return false; return (!a.perto || i.at >= a.perto) && (!a.max || i.at <= a.max * (1 + t)) && (!a.min || i.at >= a.min); },
   mo: (i, Q) => Q.mo.includes(i.mo), ob: (i, Q) => i.ob === Q.ob, novos: i => ehNovo(i),
   fora: (i, Q) => !(i.b && Q.fora.some(b => vzChaveB(b) === vzChaveB(i.b)))
 };
@@ -4714,12 +4716,15 @@ function vzBusca(Q) {
   }
   if (!l.length && K.length) {
     const viz = Q.bairros.length ? [...new Set(Q.bairros.flatMap(b => [b].concat(vizinhosDe(b).filter(v => v[1] <= 3).map(v => v[0]))))] : null;
+    // 02/12 (pedido dele: "não está sendo fiel ao filtro"): quartos, suítes, vagas e terreno NUNCA afrouxam (antes a busca mostrava
+    // casa com 4 vagas para quem pediu 5 e terreno de 500 para quem pediu 600, com o aviso "sem exigir as vagas"). Sem nada, diz que não tem.
+    const DUROS = ['q', 's', 'v', 'terreno'];
     const tenta = [
       ['preco', { preco: .2 }, [], 'aceitei o valor até 20% diferente'], ['area', { area: .08 }, [], 'aceitei a metragem até 8% diferente'], ['area', { area: .15 }, [], 'aceitei a metragem até 15% diferente'],
-      ['novos', {}, ['novos'], 'mostrando também os que não são novos'], ['mo', {}, ['mo'], 'sem exigir a mobília'], ['v', {}, ['v'], 'sem exigir as vagas'], ['s', {}, ['s'], 'sem exigir as suítes'],
-      ['lugar', viz ? { lugar: viz } : null, [], 'procurei também nos bairros vizinhos'], ['preco', {}, ['preco'], 'sem olhar o valor'], ['area', {}, ['area'], 'sem olhar a metragem'], ['terreno', {}, ['terreno'], 'sem olhar o tamanho do terreno'],
-      ['q', {}, ['q'], 'sem exigir os quartos'], ['tipos', {}, ['tipos'], 'olhei todos os tipos de imóvel'],
-      ['preco', {}, ['preco', 'area'], 'sem olhar valor e metragem'], ['s', {}, ['s', 'v', 'preco', 'area'], 'só com tipo, lugar e quartos'], ['emp', {}, K.filter(k => k !== 'emp'), 'só pelo nome do empreendimento'], ['lugar', {}, K.filter(k => k !== 'lugar' && k !== 'tipos'), 'só com tipo e lugar']
+      ['novos', {}, ['novos'], 'mostrando também os que não são novos'], ['mo', {}, ['mo'], 'sem exigir a mobília'],
+      ['lugar', viz ? { lugar: viz } : null, [], 'procurei também nos bairros vizinhos'], ['preco', {}, ['preco'], 'sem olhar o valor'], ['area', {}, ['area'], 'sem olhar a metragem'],
+      ['tipos', {}, ['tipos'], 'olhei todos os tipos de imóvel'],
+      ['preco', {}, ['preco', 'area'], 'sem olhar valor e metragem'], ['emp', {}, K.filter(k => k !== 'emp' && !DUROS.includes(k)), 'só pelo nome do empreendimento'], ['lugar', {}, K.filter(k => k !== 'lugar' && k !== 'tipos' && !DUROS.includes(k)), 'só com tipo e lugar']
     ];
     for (const [k, folga, sem, txt] of tenta) { if (!K.includes(k) || !folga) continue; const r = passa(folga, sem); if (r.length) { l = r; aviso = `Nada exatamente assim. O mais perto que existe (${txt}):`; break; } }
   }
@@ -5367,7 +5372,7 @@ function renderFormChips() {
   $('#f-bairros').innerHTML = f.bairros.map(b => `<span class="chip tag">${esc(b)}<button class="rm" data-act="f-bairro-rm" data-b="${esc(b)}" aria-label="Remover ${esc(b)}">×</button></span>`).join('');
   $('#f-bairros').style.display = f.bairros.length ? '' : 'none';
   $('#f-quartos').innerHTML = [0, 1, 2, 3, 4].map(n => `<button class="chip${f.quartos === n ? ' on' : ''}" data-act="f-quartos" data-v="${n}">${n ? n + '+' : 'Tanto faz'}</button>`).join('');
-  $('#f-vagas').innerHTML = [0, 1, 2, 3, 4].map(n => `<button class="chip${f.vagas === n ? ' on' : ''}" data-act="f-vagas" data-v="${n}">${n ? n + '+' : 'Tanto faz'}</button>`).join('');
+  $('#f-vagas').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(n => `<button class="chip${f.vagas === n ? ' on' : ''}" data-act="f-vagas" data-v="${n}">${n ? n + '+' : 'Tanto faz'}</button>`).join('');
   $('#f-sit').innerHTML = SITUACOES.map(([k, l]) => `<button class="chip${f.situacao.includes(k) ? ' on' : ''}" data-act="f-sit" data-v="${k}">${l}</button>`).join('');
   $('#f-mob').innerHTML = MOBILIAS.map(([k, l]) => `<button class="chip${f.mobilia.includes(k) ? ' on' : ''}" data-act="f-mob" data-v="${k}">${l}</button>`).join('') + OPCIONAIS.map(([k, l]) => `<button class="chip${f.opcionais.includes(k) ? ' on' : ''}" data-act="f-op" data-v="${k}">${l}</button>`).join('');
   // terreno só interessa para casa e terreno
@@ -5819,7 +5824,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02a';
+const VERSAO = '2026-12-02b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
