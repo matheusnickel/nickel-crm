@@ -544,7 +544,7 @@ select:focus{border-color:var(--tq);box-shadow:0 0 0 4px rgba(124,193,186,.2)}
 .vz-fala{font-size:20px;line-height:1.45;min-height:58px;max-height:38vh;overflow:auto;width:100%;text-wrap:balance}.vz-fala.dica{color:var(--muted);font-size:15.5px}.vz-fala b{font-weight:600;color:var(--or2)}
 .vz-fb,.vz-tecb{display:none;flex-direction:column;gap:10px;width:100%;max-width:420px}.vz-fb button,.vz-tecb .link{justify-content:center}
 .vz-ov.falhou .vz-onda,.vz-ov.falhou .vz-card>.vz-bts,.vz-ov.falhou .vz-card>.link,.vz-ov.tec .vz-onda,.vz-ov.tec .vz-card>.vz-bts,.vz-ov.tec .vz-card>.link,.vz-ov.tec .vz-fala{display:none}.vz-ov.falhou .vz-fb,.vz-ov.tec .vz-tecb{display:flex}.vz-ov.falhou .vz-fala{min-height:0}
-.vz-ov.tec{align-items:flex-start}.vz-ov.tec .vz-card{border-radius:0 0 24px 24px;padding:calc(26px + env(safe-area-inset-top,0px)) 24px 24px}.vz-tecb textarea{width:100%;resize:none;font-size:18px;line-height:1.45;min-height:104px}
+.vz-ov.tec{align-items:flex-start}.vz-ov.tec .vz-card{border-radius:0 0 24px 24px;padding:calc(26px + env(safe-area-inset-top,0px)) 24px 24px}.vz-tecb textarea{width:100%;resize:none;font-size:18px;line-height:1.45;min-height:136px}
 @media (min-width:901px){.vz-ov.tec{align-items:center}.vz-ov.tec .vz-card{border-radius:24px}}
 .vz-ov.ligando .vz-onda{opacity:.45}.vz-ov.ligando .vz-onda::before,.vz-ov.ligando .vz-onda::after{animation:none;opacity:0}
 .chip.vzou{border-style:dashed;border-color:var(--orline);color:var(--or2);font-size:13px;padding:4px 12px}
@@ -4927,13 +4927,21 @@ const vzIcone = () => navigator.standalone === true || matchMedia('(display-mode
 let vzVelho = null, vzDica = ''; // gravação anterior que o aparelho ainda não encerrou (duas ao mesmo tempo: a nova sai muda)
 const vzTela = k => { const o = $('#vz-ov'); ['ligando', 'falhou', 'tec'].forEach(x => o.classList.toggle(x, x === k)); o.classList.remove('hidden'); document.body.classList.add('vz-on'); };
 function vzFecha() { $('#vz-ov').classList.add('hidden'); document.body.classList.remove('vz-on'); }
+// registro técnico de cada falha (sem nada do que foi falado), para descobrir o motivo sem depender de print
+function vzDiag(o) {
+  try { fetch(`${FB_ROOT}/carteira_voz_diag${TESTE ? '_TESTE_CLAUDE' : ''}/${PERFIL_ID || 'x'}_${Date.now().toString(36)}?key=${FB_KEY}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: docFields(Object.assign({ em: new Date().toISOString(), versao: VERSAO, icone: vzIcone(), temSR: !!VzSR, ua: navigator.userAgent }, o)) }) }).catch(() => {}); } catch (e) {}
+}
 function vzOuvir(dica, forca) {
   if (vzRec) return;
   vzDica = dica || '';
-  if (!VzSR || (!forca && lsGet('carteira_voz_mudo', 0) >= 2)) { vzTeclado(); return; } // este aparelho não entrega a voz: vai direto pelo teclado
+  // 02/12 (ele: "no iPhone o áudio não está funcionando"): sem reconhecimento (ícone da tela de início, Chrome do iPhone) ia calado para o
+  // teclado; e depois de 2 falhas o microfone NUNCA mais era tentado (carteira_voz_mudo sem prazo). Agora: diz o motivo, registra, e o
+  // atalho para o teclado vale só por 6 horas.
+  if (!VzSR) { vzDiag({ erro: 'sem-reconhecimento' }); vzTeclado(vzIcone() ? 'icone' : 'sem'); return; }
+  if (!forca && lsGet('carteira_voz_mudo', 0) >= 2 && Date.now() - lsGet('carteira_voz_mudo_em', 0) < 6 * 3600e3) { vzTeclado('mudo'); return; }
   const est = { txt: '', hips: [], erro: '', cancela: false, fim: false, t: 0, pronto: false, ev: [], t0: Date.now(), modo: lsGet('carteira_voz_modo', 'a') };
   const nota = (e, x) => { if (est.ev.length < 40) est.ev.push((Date.now() - est.t0) + ' ' + e + (x ? ':' + x : '')); };
-  let rec; try { rec = new VzSR(); } catch (e) { vzTeclado(); return; }
+  let rec; try { rec = new VzSR(); } catch (e) { vzDiag({ erro: 'construtor:' + (e && e.name) }); vzTeclado('sem'); return; }
   const velho = vzVelho; if (velho) nota('anterior-aberta');
   // dois jeitos de ouvir: "a" contínuo, com as 8 hipóteses; "b" simples. O que captar fica guardado neste aparelho
   rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = est.modo === 'a'; rec.maxAlternatives = est.modo === 'a' ? 8 : 1;
@@ -4962,7 +4970,7 @@ function vzOuvir(dica, forca) {
 // não veio nenhuma palavra: diz o motivo e dá a saída na mesma tela
 function vzFalhou(est) {
   const proprio = ['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(est.erro);
-  if (est.erro !== 'network') lsSet('carteira_voz_mudo', Math.min(9, lsGet('carteira_voz_mudo', 0) + 1));
+  if (est.erro !== 'network') { lsSet('carteira_voz_mudo', Math.min(9, lsGet('carteira_voz_mudo', 0) + 1)); lsSet('carteira_voz_mudo_em', Date.now()); }
   if (!proprio) lsSet('carteira_voz_modo', est.modo === 'a' ? 'b' : 'a'); // na próxima, tenta do outro jeito
   $('#vz-ov .kick').textContent = 'Não captei sua voz';
   $('#vz-fala').textContent = est.erro === 'not-allowed' ? 'O microfone está bloqueado para a Carteira. Libere nos Ajustes do aparelho ou fale pelo teclado.'
@@ -4972,13 +4980,19 @@ function vzFalhou(est) {
     : vzIcone() ? 'Pelo ícone da tela de início, o iPhone às vezes não entrega o áudio. Fale pelo teclado, ou abra a Carteira no Safari.'
     : 'Não chegou nenhum som. Tente de novo ou fale pelo teclado.';
   $('#vz-fala').classList.add('dica'); vzTela('falhou');
-  // registro técnico da falha (sem nada do que foi falado), para descobrir o motivo sem depender de print
-  try { fetch(`${FB_ROOT}/carteira_voz_diag${TESTE ? '_TESTE_CLAUDE' : ''}/${PERFIL_ID || 'x'}_${Date.now().toString(36)}?key=${FB_KEY}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: docFields({ em: new Date().toISOString(), versao: VERSAO, modo: est.modo, erro: est.erro, icone: vzIcone(), ua: navigator.userAgent, ev: est.ev }) }) }).catch(() => {}); } catch (e) {}
+  vzDiag({ modo: est.modo, erro: est.erro, ev: est.ev });
 }
 // falar pelo microfone do teclado: funciona em qualquer iPhone. O texto passa pela mesma correção da voz
-function vzTeclado() {
+// porque: 'icone' = aberta pelo ícone da tela de início (o iPhone não libera a voz para sites ali), 'sem' = navegador sem reconhecimento,
+// 'mudo' = o microfone falhou 2 vezes nas últimas horas
+function vzTeclado(porque) {
   const t = $('#vz-tec'); if (!t) return;
-  $('#vz-ov .kick').textContent = vzDica || 'Fale pelo teclado'; t.value = ''; vzTela('tec'); t.focus();
+  $('#vz-ov .kick').textContent = vzDica || 'Fale pelo teclado'; t.value = '';
+  t.placeholder = porque === 'icone' ? 'Pelo ícone da tela de início, o iPhone não libera a voz. Toque no microfone do teclado e fale, ou abra no Safari.'
+    : porque === 'sem' ? 'Este navegador não tem reconhecimento de voz. Toque no microfone do teclado e fale (no iPhone, use o Safari).'
+    : porque === 'mudo' ? 'O microfone da Carteira falhou há pouco. Toque no microfone do teclado e fale, ou use "Usar o microfone da Carteira" abaixo.'
+    : 'Toque no microfone do teclado e fale';
+  vzTela('tec'); t.focus();
 }
 function vzTecladoOk() { const t = $('#vz-tec'), v = t.value.trim(); t.blur(); vzFecha(); if (v) vzPergunta(v, [v]); else vz.comp = null; }
 function vzPara() { if (!vzRec) return; const r = vzRec; clearTimeout(r.est.t); try { r.rec.stop(); } catch (e) {} setTimeout(r.termina, 2500); /* se o navegador não avisar o fim, segue com o que ouviu */ }
@@ -5824,7 +5838,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02b';
+const VERSAO = '2026-12-02c';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
