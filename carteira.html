@@ -711,6 +711,17 @@ button.pcs:hover{border-color:var(--tq)}
 .lg-nome.on{border-color:var(--tq);box-shadow:0 0 0 4px rgba(124,193,186,.2)}
 .lg-nome.on i{background:var(--tq);color:#fff}
 .lg-oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* 02/12: entrada em dois passos (perfil, depois senha) */
+#lg-p1,#lg-p2{display:flex;flex-direction:column;gap:12px}
+.lg-tit{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lg-perfis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lg-perfil{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 8px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line2);transition:border-color .15s,box-shadow .15s,transform .15s}
+.lg-perfil:hover,.lg-perfil:focus-visible{border-color:var(--tq);box-shadow:0 12px 26px -16px rgba(40,42,46,.45);transform:translateY(-2px)}
+.lg-av{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:300;color:#fff;margin-bottom:8px;flex:none}
+.lg-perfil b{font-size:15px;font-weight:600;color:var(--text)}.lg-perfil small{font-size:12px;color:var(--muted)}
+.lg-quem{display:flex;align-items:center;gap:14px;padding:4px 0 6px}.lg-quem .lg-av{width:52px;height:52px;font-size:21px;margin:0}
+.lg-quem b{display:block;font-size:19px;font-weight:600;color:var(--text)}.lg-quem small{font-size:13px;color:var(--muted)}
+.lg-volta{align-self:center;margin-top:4px;font-size:14px;color:var(--text2)}
 /* login de corretor (16/11): a foto da capa ocupa a linha do complemento */
 .j8c .cpl.capa.so{grid-column:1 / -1}
 
@@ -897,12 +908,20 @@ nav.bnav button{min-width:0}
     <h1>Quem procura <em>o quê, onde.</em></h1>
     <p>Matheus Nickel · Curitiba</p>
     <form id="lg-form" autocomplete="on">
-      <!-- 20/11 (pedido dele): toca no nome e digita só a senha (o campo de usuário fica escondido para o gerenciador de senhas) -->
-      <div class="lg-nomes" id="lg-nomes" role="radiogroup" aria-label="Quem está entrando"></div>
-      <input type="text" id="lg-user" autocomplete="username" class="lg-oculto" tabindex="-1" aria-hidden="true">
-      <input type="password" id="lg-pass" placeholder="Senha" autocomplete="current-password" aria-label="Senha">
-      <button class="btn-or" type="submit">Entrar</button>
-      <div class="err" id="lg-err"></div>
+      <!-- 02/12 (pedido dele): em dois passos. 1º escolhe o perfil (Matheus, Gabriel, Felipe); 2º só a senha daquele perfil.
+           O campo de usuário fica escondido, para o gerenciador de senhas do celular -->
+      <div id="lg-p1">
+        <div class="lg-tit">Quem está entrando?</div>
+        <div class="lg-perfis" id="lg-nomes"></div>
+      </div>
+      <div id="lg-p2" class="hidden">
+        <div class="lg-quem" id="lg-quem"></div>
+        <input type="text" id="lg-user" autocomplete="username" class="lg-oculto" tabindex="-1" aria-hidden="true">
+        <input type="password" id="lg-pass" placeholder="Senha" autocomplete="current-password" aria-label="Senha">
+        <button class="btn-or" type="submit">Entrar</button>
+        <div class="err" id="lg-err"></div>
+        <button type="button" class="link lg-volta" id="lg-volta">← Trocar de perfil</button>
+      </div>
     </form>
   </div>
 </div>
@@ -1039,7 +1058,7 @@ const TESTE = new URLSearchParams(location.search).get('base') === 'teste';
 // A senha não fica escrita aqui: só o SHA-256 dela (com o prefixo "carteira-nickel:").
 const PERFIS = {
   // 02/12 (pedido dele): senha do Matheus trocada (só o hash fica aqui); as do Gabriel e do Felipe continuam as mesmas
-  matheus: { nome: 'Matheus Nickel', usuarios: ['matheus', 'matheus nickel'], hash: '293d9b93a3e19b8d13c1ab87de04f5109a4eb27f9c0ac727da1c7d6c6c7dd41d', master: true, estoques: null, col: 'carteira_clientes',
+  matheus: { nome: 'Matheus Nickel', usuarios: ['matheus', 'matheus nickel'], hash: 'f02f937dc616261797d8403227922b9a431cbdb7fe6b23286d81b54288977df8', master: true, estoques: null, col: 'carteira_clientes',
     corretor: { nome: 'MATHEUS NICKEL', cargo: 'Corretor de Imóveis', creci: 'CRECI-PR 53436', insta: '@matheus.nickel', whats: '(41) 98500-0305' } },
   // 20/11 (pedido dele): Gabriel Gomes com o mesmo acesso do Matheus (master: complemento, todas as imobiliárias, Parecer,
   // aprova os imóveis Nickel do Felipe), MAS com a carteira de clientes própria: os clientes do Matheus não aparecem para ele
@@ -6253,7 +6272,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02g';
+const VERSAO = '2026-12-02h';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
@@ -6285,14 +6304,19 @@ function startApp() {
 // os nomes na tela de entrada, na ordem dele; o último que entrou neste aparelho já vem marcado
 const LG_ORDEM = ['matheus', 'gabriel', 'felipe'];
 let lgId = lsGet('carteira_ultimo_login', '');
+// 02/12 (pedido dele): 1º passo, os três perfis (a inicial na cor de cada um, como na Agenda); 2º passo, só a senha do escolhido
 function renderLgNomes() {
-  $('#lg-nomes').innerHTML = LG_ORDEM.filter(k => PERFIS[k]).map(k => `<button type="button" class="lg-nome${lgId === k ? ' on' : ''}" data-lg="${k}" role="radio" aria-checked="${lgId === k}"><i>${PERFIS[k].nome.charAt(0)}</i>${PERFIS[k].nome}</button>`).join('');
-  $('#lg-user').value = lgId && PERFIS[lgId] ? PERFIS[lgId].nome : '';
+  $('#lg-nomes').innerHTML = LG_ORDEM.filter(k => PERFIS[k]).map(k => { const [pn, ...r] = PERFIS[k].nome.split(' '); return `<button type="button" class="lg-perfil" data-lg="${k}"><span class="lg-av ${AG_COR[k] || ''}">${esc(pn.charAt(0))}</span><b>${esc(pn)}</b><small>${esc(r.join(' '))}</small></button>`; }).join('');
 }
-$('#lg-nomes').addEventListener('click', e => {
-  const b = e.target.closest('[data-lg]'); if (!b) return;
-  lgId = b.dataset.lg; $('#lg-err').textContent = ''; renderLgNomes(); $('#lg-pass').focus();
-});
+function lgPasso(id) {
+  lgId = PERFIS[id] ? id : ''; const p2 = !!lgId;
+  $('#lg-p1').classList.toggle('hidden', p2); $('#lg-p2').classList.toggle('hidden', !p2);
+  $('#lg-err').textContent = ''; $('#lg-pass').value = '';
+  $('#lg-user').value = p2 ? PERFIS[lgId].nome : '';
+  if (p2) { $('#lg-quem').innerHTML = `<span class="lg-av ${AG_COR[lgId] || ''}">${esc(PERFIS[lgId].nome.charAt(0))}</span><div><b>${esc(PERFIS[lgId].nome)}</b><small>Digite sua senha</small></div>`; setTimeout(() => $('#lg-pass').focus(), 30); }
+}
+$('#lg-nomes').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) lgPasso(b.dataset.lg); });
+$('#lg-volta').addEventListener('click', () => lgPasso(''));
 $('#lg-form').addEventListener('submit', async e => {
   e.preventDefault();
   const id = PERFIS[lgId] ? lgId : '';
@@ -6319,7 +6343,7 @@ if (MASTER_ORIGEM) {
   if (PERFIL_ID && PERFIL_ID !== MASTER_ORIGEM) { const b = $('#perfil-bar'); b.innerHTML = `Vendo o perfil de <b>${esc(PERFIS[PERFIL_ID].nome)}</b><button data-act="perfil" data-v="${MASTER_ORIGEM}">Voltar para ${esc(firstName(PERFIS[MASTER_ORIGEM].nome))}</button>`; b.classList.remove('hidden'); }
 }
 if (PERFIL_ID) startApp();
-else { $('#login').classList.remove('hidden'); if (lgId) setTimeout(() => $('#lg-pass').focus(), 50); }
+else { $('#login').classList.remove('hidden'); lgPasso(''); }
 </script>
 </body>
 </html>
