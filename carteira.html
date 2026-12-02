@@ -756,7 +756,7 @@ button.pcs:hover{border-color:var(--tq)}
 .oa-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .oa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.oa-tools .ta{flex:1;min-width:200px}
 .oa-tab{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.oa-h,.oa-r{display:grid;grid-template-columns:minmax(0,1.4fr) 372px minmax(0,1.2fr) minmax(0,1.5fr);gap:12px;align-items:center;padding:11px 16px}
+.oa-h,.oa-r{display:grid;grid-template-columns:minmax(0,1.3fr) 372px minmax(0,1.5fr);gap:12px;align-items:center;padding:11px 16px}
 .oa-fs{display:flex;flex-direction:column;gap:6px}.oa-tl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
 .oa-h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
 .oa-r{border-bottom:1px solid var(--line);font-size:14px}.oa-r:last-child{border-bottom:0}
@@ -5756,7 +5756,7 @@ document.addEventListener('input', e => { if (e.target.id === 'ag-q' && ag.f) { 
 const OA_SUF = TESTE ? '_TESTE_CLAUDE' : '';
 const OA_COL = 'oferta_listas' + OA_SUF, OA_LD = 'oferta_leads' + OA_SUF, OA_LS = 'carteira_oferta' + (TESTE ? '_t' : '');
 const OA_DOC = FB_ROOT.replace(/^https:\/\/firestore\.googleapis\.com\/v1\//, '');
-const OA_FILTROS = [['todos', 'Todos'], ['novo', 'A contatar'], ['ct', 'Contatados'], ['sem', 'Sem sucesso'], ['base', 'Foram para a base']];
+const OA_FILTROS = [['todos', 'Todos'], ['novo', 'A contatar'], ['ct', 'Contatados']];
 const OA_ICL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 function oaLimpaLista(o) {
   o = o || {};
@@ -5781,7 +5781,7 @@ const oaDe = d => Object.assign(fromFs({ mapValue: { fields: d.fields || {} } })
 const oaLeadsDa = o => [...oa.leads.values()].filter(l => l.o === o && !l.del);
 const oaUlt = l => l.ct[l.ct.length - 1];
 const oaQuando = iso => { if (!iso) return ''; const d = iso.slice(0, 10), h = iso.slice(11, 16); return (d === hojeISO() ? 'hoje' : fmtShort(d)) + (h ? ' às ' + h : ''); };
-const oaFiltro = { todos: () => true, novo: l => l.st !== 'base' && !l.ct.length, ct: l => l.st !== 'base' && l.ct.length > 0 && l.res !== 'sem', sem: l => l.st !== 'base' && l.res === 'sem', base: l => l.st === 'base' };
+const oaFiltro = { todos: () => true, novo: l => !l.ct.length, ct: l => l.ct.length > 0 };
 async function oaLeTudo(col) {
   const out = []; let tok = '';
   do {
@@ -5897,24 +5897,17 @@ function renderOferta() {
   if (oa.vista !== 'scripts') oaRenderTab();
 }
 function oaLinha(l) {
-  const u = oaUlt(l), base = l.st === 'base', cli = !base ? l.fones.map(x => donoDoFone(oaPlus(x))).find(Boolean) : null, varios = l.fones.length > 1;
-  // 02/12 (pedido dele): "Sem sucesso" e "Mandar para a minha base" só aparecem depois do contato (WhatsApp ou ligação). Escolhido,
-  // os botões somem e o resultado fica registrado ao lado do último contato. Um contato novo depois do "sem sucesso" libera de novo.
-  const sem = l.st !== 'base' && l.res === 'sem' && !(u && u.em > l.resEm), pend = l.st !== 'base' && !!u && !sem;
-  const marca = base ? `<span class="oa-st base">Foi para a base de ${esc(oaNome(l.baseDe))}</span>` : sem ? `<span class="oa-st sem">Sem sucesso</span>` : '';
-  const ult = u ? `<b>${u.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(u.em)}${varios && u.n ? ` · ${oaFinal(u.n)}` : ''}${marca}<small><i class="${AG_COR[u.por] || ''}"></i>${esc(oaNome(u.por))}${l.ct.length > 1 ? ` · ${l.ct.length} contatos` : ''}</small>`
-    : base ? `${marca}<small>${oaQuando(l.baseEm)}</small>` : '<span class="muted">Ainda não</span>';
-  const res = base ? `${l.baseDe === PERFIL_ID && byId(l.cl) ? `<button class="oa-b" data-act="oa-ficha" data-id="${esc(l.cl)}">Abrir ficha</button>` : ''}${MASTER || l.baseDe === PERFIL_ID ? `<button class="link oa-des" data-act="oa-devolve" data-id="${esc(l.id)}">Devolver</button>` : ''}`
-    : sem ? (MASTER || l.resPor === PERFIL_ID ? `<button class="link oa-des" data-act="oa-sem" data-v="x" data-id="${esc(l.id)}">Desfazer</button>` : '')
-    : !pend ? ''
-    : `<button class="oa-b sem" data-act="oa-sem" data-id="${esc(l.id)}">Sem sucesso</button>`
-      + (oa.conf === l.id ? `<button class="oa-b base conf" data-act="oa-base-ok" data-id="${esc(l.id)}">Confirmar: para a minha carteira</button><button class="link" data-act="oa-base-x">Cancelar</button>` : `<button class="oa-b base" data-act="oa-base" data-id="${esc(l.id)}">Mandar para a minha base</button>`);
-  return `<div class="oa-r${base ? ' na-base' : ''}"><button class="oa-nm" data-act="oa-ver" data-id="${esc(l.id)}">${esc(l.nome ? nomeProprio(l.nome) : 'Sem nome')}${l.origem ? `<small class="og">${esc(l.origem)}</small>` : ''}${cli ? `<small>Já está na sua carteira: ${esc(nomeProprio(cli.nome))}</small>` : ''}</button>`
+  // 02/12 (pedido dele): sem resultado na oferta ativa (saíram "Sem sucesso" e "Mandar para a minha base"): o corretor chama e
+  // pronto; se quiser, cadastra o cliente depois. Fica só o registro de quem chamou, quando e em qual número
+  const u = oaUlt(l), base = false, cli = l.fones.map(x => donoDoFone(oaPlus(x))).find(Boolean), varios = l.fones.length > 1;
+  const ult = u ? `<b>${u.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(u.em)}${varios && u.n ? ` · ${oaFinal(u.n)}` : ''}<small><i class="${AG_COR[u.por] || ''}"></i>${esc(oaNome(u.por))}${l.ct.length > 1 ? ` · ${l.ct.length} contatos` : ''}</small>`
+    : '<span class="muted">Ainda não</span>';
+  return `<div class="oa-r"><button class="oa-nm" data-act="oa-ver" data-id="${esc(l.id)}">${esc(l.nome ? nomeProprio(l.nome) : 'Sem nome')}${l.origem ? `<small class="og">${esc(l.origem)}</small>` : ''}${cli ? `<small>Já está na sua carteira: ${esc(nomeProprio(cli.nome))}</small>` : ''}</button>`
     // um telefone embaixo do outro, cada um com a sua Ligação e o seu WhatsApp (ele escolhe qual número chamar)
     + `<div class="oa-fs">${(l.fones.length ? l.fones : ['']).map(n => { const wa = oaWa(l, n), a = `data-id="${esc(l.id)}" data-n="${esc(n)}"`;
       return `<div class="oa-tl">${base || !n ? `<span class="oa-fone">${esc(n ? oaFmt(n) : 'Sem telefone')}</span>` : `<a class="oa-fone" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a} title="Chamar no WhatsApp">${esc(oaFmt(n))}</a>`}`
         + `<div class="oa-ct">${base || !n ? '' : `<a class="oa-b" href="${TESTE ? '#' : 'tel:+' + n}" data-act="oa-lig" ${a}>${OA_ICL}Ligação</a><a class="oa-b wa" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a}>${WA_ICON}WhatsApp</a>`}</div></div>`; }).join('')}</div>`
-    + `<div class="oa-ult">${ult}</div><div class="oa-res">${res}</div></div>`;
+    + `<div class="oa-ult">${ult}</div></div>`;
 }
 function oaRenderTab() {
   const el = $('#oa-tab'), L = oa.listas.get(oa.sel); if (!el || !L) return;
@@ -5922,15 +5915,14 @@ function oaRenderTab() {
   let l = total.filter(oaFiltro[oa.f] || oaFiltro.todos);
   if (oa.q.trim()) l = l.filter(x => (qn && (norm(x.nome).includes(qn) || norm(x.origem).includes(qn))) || (qd.length >= 3 && x.fones.some(f => f.includes(qd))));
   const ultEm = x => (oaUlt(x) || {}).em || '';
-  if (oa.f === 'ct' || oa.f === 'sem') l.sort((a, b) => ultEm(b).localeCompare(ultEm(a)));
-  else if (oa.f === 'base') l.sort((a, b) => b.baseEm.localeCompare(a.baseEm));
-  else l.sort((a, b) => (a.st === 'base') - (b.st === 'base') || a.criadoEm.localeCompare(b.criadoEm) || a.nome.localeCompare(b.nome));
+  if (oa.f === 'ct') l.sort((a, b) => ultEm(b).localeCompare(ultEm(a)));
+  else l.sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || a.nome.localeCompare(b.nome));
   if (!l.length) {
     el.innerHTML = `<div class="empty" style="margin-top:14px"><h3>${total.length ? 'Nenhum lead aqui' : 'A lista está vazia'}</h3><p>${total.length ? 'Nenhum lead com esse filtro ou essa busca.' : 'Cole a lista de nomes e telefones em “Importar lista” ou cadastre um por um em “+ Lead”.'}</p></div>`;
     return;
   }
   const tela = l.slice(0, oa.n), resto = l.length - tela.length;
-  el.innerHTML = `<div class="oa-tab"><div class="oa-h"><span>Lead · origem</span><span>Telefone e contato</span><span>Último contato</span><span>Resultado</span></div>${tela.map(oaLinha).join('')}</div>`
+  el.innerHTML = `<div class="oa-tab"><div class="oa-h"><span>Lead · origem</span><span>Telefone e contato</span><span>Último contato</span></div>${tela.map(oaLinha).join('')}</div>`
     + (resto > 0 ? `<button class="j8mais" data-act="oa-mais">Ver mais ${Math.min(100, resto)} <span class="muted">· ${resto.toLocaleString('pt-BR')} ${plural(resto, 'restante', 'restantes')}</span></button>` : '');
 }
 function oaScriptsHtml(L) {
@@ -5986,7 +5978,7 @@ function oaLeadForm(id) {
   const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma oferta primeiro.'); return; }
   const l = id ? oa.leads.get(id) : null; oa.ed = { lead: id || '' };
   const hist = l ? l.ct.slice().reverse().map(x => `<div><i class="${AG_COR[x.por] || ''}"></i><b>${x.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(x.em)} · ${esc(oaNome(x.por))}${x.n && l.fones.length > 1 ? ' · ' + esc(oaFmt(x.n)) : ''}</div>`).join('') : '';
-  const outros = l ? [l.res === 'sem' ? `<div><i></i>Marcado sem sucesso · ${oaQuando(l.resEm)} · ${esc(oaNome(l.resPor))}</div>` : '', l.st === 'base' ? `<div><i class="${AG_COR[l.baseDe] || ''}"></i>Foi para a base de ${esc(oaNome(l.baseDe))} · ${oaQuando(l.baseEm)}</div>` : ''].join('') : '';
+  const outros = ''; // 02/12: sem resultado (sem sucesso / base) na oferta ativa
   openSheet(oaCab('Oferta ativa · ' + esc(L.nome), l ? 'Lead' : 'Novo lead') + `<div class="sh-b">
     <div class="fl"><label class="lbl" for="oa-nn">Nome</label><input id="oa-nn" value="${esc(l ? l.nome : '')}" autocomplete="off"></div>
     <div class="fl"><label class="lbl" for="oa-nf">Telefones<span class="hint">um por linha · de fora do Brasil: com + e o código do país</span></label><textarea id="oa-nf" rows="3" inputmode="tel" placeholder="(41) 99999-9999&#10;+1 305 555 1234" autocomplete="off">${esc(l ? l.fones.map(oaFmt).join('\n') : '')}</textarea></div>
@@ -6327,7 +6319,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02j';
+const VERSAO = '2026-12-02k';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
