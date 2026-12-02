@@ -757,7 +757,7 @@ button.pcs:hover{border-color:var(--tq)}
 .oa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.oa-tools .ta{flex:1;min-width:200px}
 .oa-tab{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .oa-h,.oa-r{display:grid;grid-template-columns:minmax(0,1.3fr) 372px minmax(0,1.5fr);gap:12px;align-items:center;padding:11px 16px}
-.oa-fs{display:flex;flex-direction:column;gap:6px}.oa-tl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.oa-fs{display:flex;flex-direction:column;gap:6px}.oa-nf{min-width:0}.oa-q{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}.oa-q i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}.oa-tl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
 .oa-h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
 .oa-r{border-bottom:1px solid var(--line);font-size:14px}.oa-r:last-child{border-bottom:0}
 .oa-nm{font-weight:600;text-align:left;color:var(--text);overflow-wrap:anywhere}.oa-nm small.og{color:var(--muted);font-weight:400}.oa-nm small{display:block;font-weight:600;color:var(--warn);font-size:12px}
@@ -809,6 +809,7 @@ button.pcs:hover{border-color:var(--tq)}
 .ag-tipos button.on{border-color:var(--or);background:var(--orbg);color:var(--or2)}
 .ag-hr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ag-hr input{min-width:0}
+.ag-voz{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:10px;background:var(--orbg);color:var(--or2);font-size:13.5px;font-weight:600}.ag-voz svg{width:16px;height:16px;flex:none;margin-top:1px}
 .ag-novo{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px dashed var(--line2);border-radius:12px}
 .ag-novo .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ag-det{display:flex;flex-direction:column;gap:14px}
@@ -4621,10 +4622,142 @@ function vzPesa(Q, campo, v) {
   let d = 9; for (const e of Q.loc ? [LOCACAO] : ESTOQUES) for (const i of estoque[e.id] ? estoque[e.id].imoveis : []) if (i.tc && i.p && K.every(k => VZ_TESTE[k](i, Q))) d = Math.min(d, Math.abs(i.p / v - 1));
   return d < .25 ? .5 : d < .45 ? .2 : 0;
 }
+// ── AGENDA PELA VOZ (02/12, pedido dele): "visita às 17 horas no Vista Alegre, no residencial ali em Filadélfia" já entra na agenda.
+// Completo (o que é, dia, hora e o imóvel ou o local) grava na hora, com Desfazer; faltando algo, abre o compromisso já preenchido.
+// Sem dia = hoje (ou amanhã, se a hora já passou). Hora de 1 a 7 sem "da manhã" = tarde (visita às 5 = 17h).
+const vzAgSemAc = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); // mesmo tamanho do texto (NFC)
+const VZ_AG_N = { uma: 1, um: 1, duas: 2, dois: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12 };
+const VZ_AG_MES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const VZ_AG_DIA = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+const vzAgIso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const vzAgTitulo = t => String(t || '').trim().split(/\s+/).map((w, i) => i && /^(de|da|do|dos|das|e)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+function vzAgLe(txt) {
+  const s = String(txt || '').normalize('NFC').replace(/\s+/g, ' ').trim(), n = vzAgSemAc(s);
+  if (!s || n.length !== s.length) return null;
+  if (!/\b(visitas?|visitar|reuniao|reunioes|compromisso|agenda|agendar|agende|agendei|marcar?|marque|marquei|marcada|marcado)\b/.test(n)) return null;
+  const cortes = [], corta = (a, b) => cortes.push([a, b]), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  // hora: "às 17", "17h", "17 horas", "17:30", "17h30", "5 e meia da tarde", "meio-dia", "das 17 às 18"
+  const HN = '(\\d{1,2}|uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|meio dia|meio-dia)';
+  const rxH = new RegExp('(?:\\b(a partir das|por volta das|ate as|pelas|das|as|ate)\\s+)?\\b' + HN + '(?:\\s*(?::|h)\\s*(\\d{2})\\b|\\s*(h|hs|hrs|horas?)\\b)?(?:\\s+e\\s+(meia|quinze|trinta|\\d{2})(?:\\s*minutos?)?)?(?:\\s+(?:da|de)\\s+(manha|tarde|noite))?', 'g');
+  const horas = []; let m;
+  while ((m = rxH.exec(n))) {
+    if (!m[0].trim()) { rxH.lastIndex++; continue; }
+    const meio = /^meio/.test(m[2]); if (!(m[1] || m[3] || m[4] || m[6] || meio)) continue;
+    const depois = n.slice(m.index + m[0].length);
+    if (/^\s*(\/|[.,]\d|de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|(milh|mil\b|reais|m2|metros|quartos?|vagas?|suites?|anos?|dias?|%))/.test(depois)) continue; // "até 1,5 milhão" não é hora
+    if (/^ate$/.test(m[1] || '') && !(m[3] || m[4] || m[6])) continue;
+    let h = meio ? 12 : /^\d/.test(m[2]) ? +m[2] : VZ_AG_N[m[2]], mi = m[3] ? +m[3] : m[5] === 'meia' || m[5] === 'trinta' ? 30 : m[5] === 'quinze' ? 15 : m[5] ? +m[5] : 0;
+    if (m[6] === 'tarde' || m[6] === 'noite') { if (h < 12) h += 12; } else if (!m[6] && h >= 1 && h <= 7) h += 12;
+    if (h > 23 || mi > 59) continue;
+    horas.push({ t: pad(h) + ':' + pad(mi), ate: /^ate/.test(m[1] || '') }); corta(m.index, m.index + m[0].length);
+  }
+  let ini = '', fim = ''; const hi = horas.findIndex(x => !x.ate);
+  if (hi >= 0) { ini = horas[hi].t; const f = horas.slice(hi + 1)[0]; if (f && f.t > ini) fim = f.t; } else if (horas.length) fim = horas[0].t;
+  // dia
+  let data = '', d;
+  if ((m = /\bdepois de amanha\b/.exec(n))) { d = new Date(hoje); d.setDate(d.getDate() + 2); data = vzAgIso(d); corta(m.index, m.index + m[0].length); }
+  else if ((m = /\bamanha\b/.exec(n))) { d = new Date(hoje); d.setDate(d.getDate() + 1); data = vzAgIso(d); corta(m.index, m.index + m[0].length); }
+  else if ((m = /\bhoje\b/.exec(n))) { data = vzAgIso(hoje); corta(m.index, m.index + m[0].length); }
+  if (!data && (m = /\b(?:(?:na|no)\s+)?(?:(proxima|proximo)\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:[- ]feira)?(\s+que vem)?\b/.exec(n))) {
+    let dif = (VZ_AG_DIA.indexOf(m[2]) - hoje.getDay() + 7) % 7; if (!dif && (m[1] || m[3])) dif = 7;
+    d = new Date(hoje); d.setDate(d.getDate() + dif); data = vzAgIso(d); corta(m.index, m.index + m[0].length);
+  }
+  if (!data && (m = /\b(?:(?:no\s+)?dia\s+)?(\d{1,2})\s*(?:\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?|de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))\b/.exec(n) || /\b(?:no\s+)?dia\s+(\d{1,2})\b/.exec(n))) {
+    const dia = +m[1], mes = m[2] ? +m[2] - 1 : m[4] ? VZ_AG_MES.indexOf(m[4]) : -1; let ano = m[3] ? +m[3] + (m[3].length === 2 ? 2000 : 0) : hoje.getFullYear();
+    if (mes < 0) { d = new Date(ano, hoje.getMonth(), dia); if (d < hoje) d = new Date(ano, hoje.getMonth() + 1, dia); }
+    else { d = new Date(ano, mes, dia); if (!m[3] && d < hoje) d = new Date(ano + 1, mes, dia); }
+    if (dia >= 1 && dia <= 31 && d.getDate() === dia) { data = vzAgIso(d); corta(m.index, m.index + m[0].length); }
+  }
+  const temDia = !!data;
+  if (!data) { data = vzAgIso(hoje); if (ini && ini < nowLocal().slice(11, 16)) { d = new Date(hoje); d.setDate(d.getDate() + 1); data = vzAgIso(d); } }
+  // o que é
+  let tipo = '';
+  if (/\breunia?o(es)?\b/.test(n)) tipo = /\b(nickel|imobiliaria|equipe|time|corretores)\b/.test(n) ? 'rn' : 'rp';
+  else if (/\b(angaria\w*|capta\w*|avalia\w*|proprietari\w*|dono do imovel|dona do imovel)\b/.test(n)) tipo = 'capt';
+  else if (/\b(venda|vender|comprador\w*|compradora|cliente|mostrar|apresentar|levar)\b/.test(n)) tipo = 'venda';
+  // de quem: "na agenda do Gabriel"
+  let dono = PERFIL_ID || 'matheus';
+  if ((m = /\b(?:na agenda d[oa]|para o|pro|pra agenda d[oa])\s+(matheus|gabriel|felipe)\b/.exec(n)) && PERFIS[m[1]]) { dono = m[1]; corta(m.index, m.index + m[0].length); }
+  // com quem: "com o cliente Paulo Souza" → observação
+  let obs = '';
+  if ((m = /\bcom\s+(?:o|a|os|as)?\s*(cliente|proprietari[oa]|dono|dona|corretor|corretora|casal)?\s*([a-z][a-z'-]*(?:\s+(?:d[aeo]s?\s+)?[a-z][a-z'-]*){0,3})/.exec(n))) {
+    const ini2 = m.index + m[0].length - m[2].length, ws = s.slice(ini2, m.index + m[0].length).split(' '), nome = [];
+    for (const w of ws) { const wn = vzAgSemAc(w); if (/^(no|na|em|as|das|ate|amanha|hoje|para|pra|pro|e|ali|la|no|num|numa|dia|que|do|da|de)$/.test(wn) && !(nome.length && /^(da|de|do)$/.test(wn) && /^[A-ZÁ-Ú]/.test(ws[ws.indexOf(w) + 1] || ''))) break; nome.push(w); if (!/^[A-ZÁ-Ú]/.test(w)) break; }
+    const nm = nome.join(' ').replace(/[,.;]+$/, '');
+    const papel = { cliente: 'Cliente', proprietario: 'Proprietário', proprietaria: 'Proprietária', dono: 'Proprietário', dona: 'Proprietária', corretor: 'Corretor', corretora: 'Corretora', casal: 'Casal' }[m[1] || ''];
+    if (nm && !/^(equipe|time|corretores|a equipe)$/i.test(nm)) { obs = (papel ? papel + ': ' : 'Com ') + vzAgTitulo(nm); corta(m.index, ini2 + nm.length); }
+  }
+  // o que sobrou: o imóvel ou o local
+  let L = ''; for (let i = 0; i < s.length; i++) L += cortes.some(([a, b]) => i >= a && i < b) ? ' ' : s[i];
+  const Ln = vzAgSemAc(L);
+  const im = { k: '', nome: '', en: '', cp: '', p: 0, tit: '' };
+  if ((m = /\b(apartamento|apto|ap|casa|unidade|sala|cobertura)\s*(?:n(?:umero)?\s*)?(\d{1,5}[a-z]?)\b/.exec(Ln))) im.cp = (m[1] === 'apartamento' || m[1] === 'ap' ? 'apto' : m[1]) + ' ' + m[2];
+  if ((m = /\b(rua|avenida|av|alameda|travessa|rodovia|estrada)\b\.?\s+([^,;]+?)(\s*,?\s*(?:n\.?\s*|numero\s*)?\d{1,5})?(?=\s*(?:,|;|$|\s(?:no|na|em|bairro|perto|com|as|que|do residencial|do condominio)\s))/.exec(Ln))) im.en = vzAgTitulo(L.slice(m.index, m.index + m[0].length).replace(/^av\b\.?/i, 'Avenida'));
+  // bairro (o nome mais comprido que aparece)
+  let bairro = ''; for (const b of BAIRROS_CWB) { const bn = vzAgSemAc(b); if (bn.length > bairro.length && new RegExp('\\b' + bn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(Ln)) bairro = b; }
+  // condomínio: pelo nome falado depois de "residencial/condomínio/edifício" ou por um nome que existe no estoque
+  let cond = '', nucleo = '';
+  if ((m = /\b(residencial|condominio|cond|edificio|ed|predio|torre)\b\.?\s+((?:(?:ali|la|aqui|que fica|chamado|do|da|de|em|no|na|o|a)\s+)*)([a-z0-9][a-z0-9' -]*?)(?=\s*(?:,|;|\.|$|\s(?:no|na|em|ao|perto|bairro|que|com|as)\s))/.exec(Ln)) && m[3].trim()) {
+    nucleo = m[3].trim(); const i0 = m.index + m[0].length - m[3].length;
+    cond = ({ residencial: 'Residencial', condominio: 'Condomínio', cond: 'Condomínio', torre: 'Torre' }[m[1]] || 'Edifício') + ' ' + vzAgTitulo(L.slice(i0, i0 + m[3].length));
+  }
+  const nucleoDe = e => vzAgSemAc(e).replace(/^(residencial|condominio|cond\.?|edificio|ed\.?|predio)\s+/, '').trim();
+  const bairrosN = new Set(BAIRROS_CWB.map(vzAgSemAc));
+  const achados = [...IMOVEL.values()].filter(i => { if (!i.e) return false; const c = nucleoDe(i.e); if (c.length < 4 || bairrosN.has(c)) return false;
+    return nucleo ? c === nucleo || c.startsWith(nucleo + ' ') || nucleo.startsWith(c + ' ') : new RegExp('\\b' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(Ln); });
+  const noBairro = bairro ? achados.filter(i => vzAgSemAc(bLabel(i.b)) === vzAgSemAc(bairro)) : achados, lst = noBairro.length ? noBairro : bairro ? [] : achados;
+  if (lst.length) {
+    const nomes = new Map(); lst.forEach(i => nomes.set(nucleoDe(i.e), (nomes.get(nucleoDe(i.e)) || []).concat(i)));
+    const [, us] = [...nomes].sort((a, b) => b[0].length - a[0].length || b[1].length - a[1].length)[0];
+    cond = us[0].e; if (!bairro) bairro = bLabel(us[0].b);
+    if (us.length === 1) { const i = us[0]; Object.assign(im, { k: i.k, nome: i.e || '', en: i.en || im.en, cp: i.cp || im.cp, p: i.p || 0, tit: tituloImovel(i) }); }
+  }
+  if (!im.k) { im.nome = cond; im.en = [im.en, bairro].filter(Boolean).join(' · '); }
+  // sem condomínio, rua nem bairro: o que veio depois de "no/na/em" ("no escritório", "no Landscape")
+  let solto = '';
+  if (!im.nome && !im.en && !im.k && (m = /\b(?:no|na|em|num|numa)\s+([^,;]+)/.exec(Ln))) {
+    const t = L.slice(m.index + m[0].length - m[1].length, m.index + m[0].length).replace(/\b(minha agenda|agenda|ali|la|aqui)\b/gi, ' ').replace(/\s+/g, ' ').trim().replace(/[.,;]+$/, '');
+    if (t && /\p{L}/u.test(t)) solto = t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  const visita = agVisitaTipo(tipo) || (!tipo && /\bvisit/.test(n)), temIm = !!(im.k || im.nome || im.en);
+  if (visita && !temIm && solto) im.nome = solto;
+  const local = tipo === 'rp' || tipo === 'rn' ? (temIm ? [im.nome, im.en].filter(Boolean).join(', ') : solto) : '';
+  // só é agenda com hora, dia ou a palavra agenda/compromisso: "clientes que visitaram" não vira compromisso
+  if (!horas.length && !temDia && !/\b(agenda\w*|compromisso|marca\w*|marque\w*)\b/.test(n)) return null;
+  const A = { tipo, data, ini, fim, dono, obs, im: visita && (im.k || im.nome || im.en) ? im : null, local, visita, txt: s };
+  A.falta = [!tipo && 'o que é', !ini && 'o horário', (visita || agVisitaTipo(tipo)) && !A.im && 'o imóvel', (tipo === 'rp' || tipo === 'rn') && !local && 'o local'].filter(Boolean);
+  return A;
+}
+// do que o reconhecedor ouviu, a leitura que mais preencheu
+function vzAgenda(hips) {
+  const l = hips.map(vzAgLe).filter(Boolean); if (!l.length) return null;
+  return l.sort((a, b) => a.falta.length - b.falta.length)[0];
+}
+const vzAgQuando = d => d === hojeISO() ? 'hoje' : (() => { const x = new Date(); x.setDate(x.getDate() + 1); return d === vzAgIso(x) ? 'amanhã' : agDataTxt(d).toLowerCase(); })();
+async function vzAgFaz(A) {
+  if (ui.sheet) closeSheet();
+  ag.dia = A.data; ag.mes = A.data.slice(0, 7); ag.quem = '';
+  if (A.falta.length) { go('agenda'); vzAgAbre(A); return; }
+  const agora = new Date().toISOString(), e = agLimpo({ id: newId('a'), tipo: A.tipo, dono: A.dono, data: A.data, ini: A.ini, fim: A.fim, local: A.local, obs: A.obs, im: agVisitaTipo(A.tipo) ? A.im : null, criadoEm: agora, atualizadoEm: agora });
+  try { const r = await fetch(`${FB_ROOT}/${AG_COL}/${e.id}?key=${FB_KEY}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: docFields(e) }) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
+  catch (x) { go('agenda'); vzAgAbre(A, 'Não consegui salvar agora (internet?). Confira e toque em Salvar.'); return; }
+  ag.ev.set(e.id, e); agGuarda(); go('agenda');
+  const onde = agResumo(e)[0] || '';
+  toast(`Na agenda${e.dono !== PERFIL_ID ? ' de ' + agNome(e.dono) : ''}: ${AG_TIPOS[e.tipo].toLowerCase()}, ${vzAgQuando(e.data)} às ${e.ini}${onde ? ' · ' + onde : ''}.`, { label: 'Desfazer', fn: async () => {
+    try { const r = await fetch(`${FB_ROOT}/${AG_COL}/${e.id}?key=${FB_KEY}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw 0; ag.ev.delete(e.id); agGuarda(); renderAgenda(); toast('Tirei da agenda.'); } catch (x) { toast('Não consegui desfazer. Apague pelo compromisso.'); }
+  } });
+}
+// faltou algo: o compromisso abre preenchido, dizendo o que falta
+function vzAgAbre(A, aviso) {
+  ag.f = agLimpo({ dono: A.dono, data: A.data, ini: A.ini, fim: A.fim, local: A.local, obs: A.obs, tipo: A.tipo || 'capt', im: A.im });
+  ag.f.tipo = A.tipo; ag.f.q = ''; ag.f.cria = !!(A.im && !A.im.k); ag.f.novo = true; ag.f.voz = aviso || true;
+  agForm();
+}
 // hips = o que o reconhecedor ouviu, da mais para a menos provável (sem hips = texto digitado ou tocado no histórico, que vale ao pé da letra)
 function vzPergunta(txt, hips) {
   txt = String(txt || '').replace(/\s+/g, ' ').trim(); if (!txt) return;
   let l = hips && hips.length ? hips : [txt];
+  if (!vz.comp) { const A = vzAgenda(l); if (A) { vzAgFaz(A); return; } } // "visita às 17 no Vista Alegre": vai para a agenda
   if (vz.comp) { const k = vz.comp; vz.comp = null; if (k.alt) l = l.map(x => 'arrume o cadastro de ' + k.alt + ', ' + x); else if (!vzEhCadastro(vzNorm(l[0]))) l = l.map(x => vzCompleta(k, x)); }
   const Q = vzDecide(l, vzContexto(), vzPesa, !hips); if (!Q) return;
   if (ui.sheet) closeSheet();
@@ -5674,9 +5807,12 @@ function agForm() {
         <div class="fl"><label class="lbl" for="ag-ic">Nº do apartamento ou da casa</label><input id="ag-ic" value="${esc(i ? i.cp : '')}" autocomplete="off" placeholder="Ex.: apto 1201"></div></div>`
     : `<input id="ag-q" type="search" autocomplete="off" placeholder="Ex.: Landscape, Rua Nestor Victor, 78322" value="${esc(f.q)}"><div id="ag-res" class="vis-res">${agResultados()}</div>`}</div>
     ${i && (i.k || f.cria) ? `<div class="fl"><label class="lbl" for="ag-ip">Valor</label><input id="ag-ip" inputmode="numeric" value="${i.p ? 'R$ ' + i.p.toLocaleString('pt-BR') : ''}" autocomplete="off" placeholder="R$"></div>` : ''}`;
+  // veio da voz: diz o que ainda falta (e some quando estiver tudo)
+  const falta = f.voz ? [!f.tipo && 'o que é', !f.ini && 'o horário', visita && !(i && (i.k || i.nome || i.en)) && 'o imóvel', reuniao && !f.local && 'o local'].filter(Boolean) : [];
+  const vozTxt = !f.voz ? '' : typeof f.voz === 'string' ? f.voz : falta.length ? `Preenchi pela voz. Falta ${listaPt(falta)}.` : 'Preenchi pela voz. Confira e toque em Salvar na agenda.';
   openSheet(`
-  <div class="sh-h"><div style="min-width:0"><div class="kick">Agenda${e && e.dono !== PERFIL_ID ? ' de ' + esc(agNome(e.dono)) : ''}</div><h2>${f.novo ? 'Novo compromisso' : 'Editar compromisso'}</h2></div><button class="x" data-act="close" aria-label="Fechar">×</button></div>
-  <div class="sh-b">
+  <div class="sh-h"><div style="min-width:0"><div class="kick">Agenda${(e || f).dono !== PERFIL_ID ? ' de ' + esc(agNome((e || f).dono)) : ''}</div><h2>${f.novo ? 'Novo compromisso' : 'Editar compromisso'}</h2></div><button class="x" data-act="close" aria-label="Fechar">×</button></div>
+  <div class="sh-b">${vozTxt ? `<p class="ag-voz">${ICON_MIC}${esc(vozTxt)}</p>` : ''}
     <div><span class="lbl">O que é *</span><div class="ag-tipos">${Object.entries(AG_TIPOS).map(([k, l]) => `<button class="${f.tipo === k ? 'on' : ''}" data-act="ag-tipo" data-v="${k}">${l}</button>`).join('')}</div></div>
     ${f.tipo ? `<div class="ag-hr"><div class="fl d"><label class="lbl" for="ag-data">Data *</label><input id="ag-data" type="date" value="${esc(f.data)}"></div><div class="fl"><label class="lbl" for="ag-ini">Início *</label><input id="ag-ini" type="time" value="${esc(f.ini)}"></div><div class="fl"><label class="lbl" for="ag-fim">Término</label><input id="ag-fim" type="time" value="${esc(f.fim)}"></div></div>
     ${reuniao ? `<div class="fl"><label class="lbl" for="ag-local">Local *</label><input id="ag-local" value="${esc(f.local)}" autocomplete="off" placeholder="Ex.: escritório, café, endereço"></div>` : ''}
@@ -5756,7 +5892,7 @@ document.addEventListener('input', e => { if (e.target.id === 'ag-q' && ag.f) { 
 const OA_SUF = TESTE ? '_TESTE_CLAUDE' : '';
 const OA_COL = 'oferta_listas' + OA_SUF, OA_LD = 'oferta_leads' + OA_SUF, OA_LS = 'carteira_oferta' + (TESTE ? '_t' : '');
 const OA_DOC = FB_ROOT.replace(/^https:\/\/firestore\.googleapis\.com\/v1\//, '');
-const OA_FILTROS = [['todos', 'Todos'], ['novo', 'A contatar'], ['ct', 'Contatados']];
+const OA_FILTROS = [['novo', 'A contatar'], ['ct', 'Contatados']];
 const OA_ICL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 function oaLimpaLista(o) {
   o = o || {};
@@ -5774,14 +5910,21 @@ function oaLimpaLead(o) {
     origem: String(o.origem || ''), del: !!o.del, criadoEm: String(o.criadoEm || ''), criadoPor: String(o.criadoPor || '') };
 }
 const oa = (() => { const c = lsGet(OA_LS, null) || {}; return { listas: new Map((c.listas || []).map(x => [x.id, oaLimpaLista(x)])), leads: new Map((c.leads || []).map(x => [x.id, oaLimpaLead(x)])), vez: c.vez || 0,
-  sel: lsGet(OA_LS + '_sel', ''), vista: 'leads', f: 'todos', q: '', n: 60, erro: false, lendo: false, conf: '', gw: {}, imp: null, ed: null }; })();
+  sel: lsGet(OA_LS + '_sel', ''), vista: 'leads', f: 'novo', q: '', n: 60, erro: false, lendo: false, conf: '', gw: {}, imp: null, ed: null }; })();
 const oaNome = p => firstName((PERFIS[p] || {}).nome || p || '');
 const oaGuarda = () => { try { localStorage.setItem(OA_LS, JSON.stringify({ listas: [...oa.listas.values()], leads: [...oa.leads.values()], vez: oa.vez })); } catch (e) {} };
 const oaDe = d => Object.assign(fromFs({ mapValue: { fields: d.fields || {} } }), { id: d.name.split('/').pop() });
 const oaLeadsDa = o => [...oa.leads.values()].filter(l => l.o === o && !l.del);
 const oaUlt = l => l.ct[l.ct.length - 1];
 const oaQuando = iso => { if (!iso) return ''; const d = iso.slice(0, 10), h = iso.slice(11, 16); return (d === hojeISO() ? 'hoje' : fmtShort(d)) + (h ? ' às ' + h : ''); };
-const oaFiltro = { todos: () => true, novo: l => !l.ct.length, ct: l => l.ct.length > 0 };
+// 02/12 (pedido dele): cada NÚMERO conta sozinho. Chamado por alguém, o número sai de "A contatar" para todos (ninguém chama o
+// mesmo número duas vezes) e vai para "Contatados", com quem chamou e quando; o card fica em "A contatar" só com os que faltam.
+// Contato antigo sem número = o 1º telefone do lead.
+const oaNumDe = (l, x) => x.n && l.fones.includes(x.n) ? x.n : l.fone;
+const oaCtDe = (l, n) => l.ct.filter(x => oaNumDe(l, x) === n);
+const oaLivres = l => l.fones.filter(n => !oaCtDe(l, n).length);
+const oaChamados = l => l.fones.filter(n => oaCtDe(l, n).length);
+const oaFiltro = { todos: () => true, novo: l => !l.fones.length || oaLivres(l).length > 0, ct: l => oaChamados(l).length > 0 };
 async function oaLeTudo(col) {
   const out = []; let tok = '';
   do {
@@ -5873,7 +6016,7 @@ function oaBase(id) {
 }
 function oaContagens() {
   const el = $('#oa-listas'); if (!el || ui.tab !== 'oferta') return;
-  el.querySelectorAll('[data-act="oa-sel"] .n').forEach(n => { const id = n.parentElement.dataset.v; n.textContent = oaLeadsDa(id).filter(l => l.st !== 'base').length; });
+  el.querySelectorAll('[data-act="oa-sel"] .n').forEach(n => { const id = n.parentElement.dataset.v; n.textContent = oaLeadsDa(id).filter(oaFiltro.novo).length; });
   const L = oa.listas.get(oa.sel); if (!L) return; const todos = oaLeadsDa(L.id);
   document.querySelectorAll('[data-act="oa-f"] .n').forEach(n => { n.textContent = todos.filter(oaFiltro[n.parentElement.dataset.v]).length; });
 }
@@ -5882,7 +6025,7 @@ function renderOferta() {
   const ls = [...oa.listas.values()].sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || a.nome.localeCompare(b.nome));
   if (!oa.listas.has(oa.sel)) oa.sel = ls[0] ? ls[0].id : '';
   $('#oa-sync').textContent = oa.erro ? 'Sem conexão agora · mostrando o que já estava salvo' : '';
-  el.innerHTML = ls.map(x => `<button class="chip${x.id === oa.sel ? ' on' : ''}" data-act="oa-sel" data-v="${esc(x.id)}">${esc(x.nome)}<span class="n">${oaLeadsDa(x.id).filter(l => l.st !== 'base').length}</span></button>`).join('')
+  el.innerHTML = ls.map(x => `<button class="chip${x.id === oa.sel ? ' on' : ''}" data-act="oa-sel" data-v="${esc(x.id)}">${esc(x.nome)}<span class="n">${oaLeadsDa(x.id).filter(oaFiltro.novo).length}</span></button>`).join('')
     + `<button class="chip oa-nova" data-act="oa-nova">+ Nova oferta</button>`;
   const L = oa.listas.get(oa.sel), c = $('#oa-corpo');
   if (!L) {
@@ -5899,20 +6042,26 @@ function renderOferta() {
 function oaLinha(l) {
   // 02/12 (pedido dele): sem resultado na oferta ativa (saíram "Sem sucesso" e "Mandar para a minha base"): o corretor chama e
   // pronto; se quiser, cadastra o cliente depois. Fica só o registro de quem chamou, quando e em qual número
-  const u = oaUlt(l), base = false, cli = l.fones.map(x => donoDoFone(oaPlus(x))).find(Boolean), varios = l.fones.length > 1;
-  const ult = u ? `<b>${u.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(u.em)}${varios && u.n ? ` · ${oaFinal(u.n)}` : ''}<small><i class="${AG_COR[u.por] || ''}"></i>${esc(oaNome(u.por))}${l.ct.length > 1 ? ` · ${l.ct.length} contatos` : ''}</small>`
-    : '<span class="muted">Ainda não</span>';
+  // em "A contatar" só os números que ninguém chamou; em "Contatados" só os chamados, cada um com quem chamou e quando
+  // (WhatsApp e Ligação nesses ficam só para quem fez o contato, para seguir a conversa)
+  const ctd = oa.f === 'ct', cli = l.fones.map(x => donoDoFone(oaPlus(x))).find(Boolean), nums = ctd ? oaChamados(l) : l.fones.length ? oaLivres(l) : [''];
+  const linha = n => {
+    const wa = oaWa(l, n), a = `data-id="${esc(l.id)}" data-n="${esc(n)}"`, cs = n ? oaCtDe(l, n) : [], u = cs[cs.length - 1], pode = n && (!ctd || (u && u.por === PERFIL_ID));
+    const quem = ctd && u ? `<small class="oa-q"><i class="${AG_COR[u.por] || ''}"></i>${u.t === 'lig' ? 'Ligação' : 'WhatsApp'} · ${oaQuando(u.em)} · ${esc(oaNome(u.por))}${cs.length > 1 ? ` · ${cs.length} contatos` : ''}</small>` : '';
+    return `<div class="oa-tl"><div class="oa-nf">${!pode ? `<span class="oa-fone">${esc(n ? oaFmt(n) : 'Sem telefone')}</span>` : `<a class="oa-fone" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a} title="Chamar no WhatsApp">${esc(oaFmt(n))}</a>`}${quem}</div>`
+      + `<div class="oa-ct">${!pode ? '' : `<a class="oa-b" href="${TESTE ? '#' : 'tel:+' + n}" data-act="oa-lig" ${a}>${OA_ICL}Ligação</a><a class="oa-b wa" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a}>${WA_ICON}WhatsApp</a>`}</div></div>`;
+  };
+  const falta = ctd ? oaLivres(l) : [];
+  const ult = !ctd ? '<span class="muted">Ainda não</span>' : falta.length ? `<span class="muted">Falta chamar o ${listaPt(falta.map(oaFinal))}</span><small>está em A contatar</small>` : `<span class="muted">${l.fones.length > 1 ? 'Todos os números chamados' : 'Chamado'}</span>`;
   return `<div class="oa-r"><button class="oa-nm" data-act="oa-ver" data-id="${esc(l.id)}">${esc(l.nome ? nomeProprio(l.nome) : 'Sem nome')}${l.origem ? `<small class="og">${esc(l.origem)}</small>` : ''}${cli ? `<small>Já está na sua carteira: ${esc(nomeProprio(cli.nome))}</small>` : ''}</button>`
     // um telefone embaixo do outro, cada um com a sua Ligação e o seu WhatsApp (ele escolhe qual número chamar)
-    + `<div class="oa-fs">${(l.fones.length ? l.fones : ['']).map(n => { const wa = oaWa(l, n), a = `data-id="${esc(l.id)}" data-n="${esc(n)}"`;
-      return `<div class="oa-tl">${base || !n ? `<span class="oa-fone">${esc(n ? oaFmt(n) : 'Sem telefone')}</span>` : `<a class="oa-fone" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a} title="Chamar no WhatsApp">${esc(oaFmt(n))}</a>`}`
-        + `<div class="oa-ct">${base || !n ? '' : `<a class="oa-b" href="${TESTE ? '#' : 'tel:+' + n}" data-act="oa-lig" ${a}>${OA_ICL}Ligação</a><a class="oa-b wa" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a}>${WA_ICON}WhatsApp</a>`}</div></div>`; }).join('')}</div>`
+    + `<div class="oa-fs">${nums.map(linha).join('')}</div>`
     + `<div class="oa-ult">${ult}</div></div>`;
 }
 function oaRenderTab() {
   const el = $('#oa-tab'), L = oa.listas.get(oa.sel); if (!el || !L) return;
   const total = oaLeadsDa(L.id), qd = digits(oa.q), qn = norm(oa.q);
-  let l = total.filter(oaFiltro[oa.f] || oaFiltro.todos);
+  let l = total.filter(oaFiltro[oa.f] || oaFiltro.novo);
   if (oa.q.trim()) l = l.filter(x => (qn && (norm(x.nome).includes(qn) || norm(x.origem).includes(qn))) || (qd.length >= 3 && x.fones.some(f => f.includes(qd))));
   const ultEm = x => (oaUlt(x) || {}).em || '';
   if (oa.f === 'ct') l.sort((a, b) => ultEm(b).localeCompare(ultEm(a)));
@@ -5922,7 +6071,7 @@ function oaRenderTab() {
     return;
   }
   const tela = l.slice(0, oa.n), resto = l.length - tela.length;
-  el.innerHTML = `<div class="oa-tab"><div class="oa-h"><span>Lead · origem</span><span>Telefone e contato</span><span>Último contato</span></div>${tela.map(oaLinha).join('')}</div>`
+  el.innerHTML = `<div class="oa-tab"><div class="oa-h">${oa.f === 'ct' ? '<span>Lead · origem</span><span>Número chamado · quem e quando</span><span>Situação</span>' : '<span>Lead · origem</span><span>Telefone e contato</span><span>Último contato</span>'}</div>${tela.map(oaLinha).join('')}</div>`
     + (resto > 0 ? `<button class="j8mais" data-act="oa-mais">Ver mais ${Math.min(100, resto)} <span class="muted">· ${resto.toLocaleString('pt-BR')} ${plural(resto, 'restante', 'restantes')}</span></button>` : '');
 }
 function oaScriptsHtml(L) {
@@ -5946,7 +6095,7 @@ async function oaListaSalva() {
   const antes = oa.ed && oa.ed.lista ? oa.listas.get(oa.ed.lista) : null, sid = newId('s');
   const L = antes ? Object.assign({}, antes, { nome }) : oaLimpaLista({ id: newId('o'), nome, scripts: [{ id: sid, tit: 'Primeira abordagem', txt: '' }], wa: sid, criadoEm: nowLocal(), criadoPor: PERFIL_ID || 'matheus' });
   try { await oaSalvaLista(L); } catch (e) { return oaErr('Não consegui salvar agora. Confira a internet e tente de novo.'); }
-  if (!antes) { oa.sel = L.id; lsSet(OA_LS + '_sel', L.id); oa.vista = 'leads'; oa.f = 'todos'; }
+  if (!antes) { oa.sel = L.id; lsSet(OA_LS + '_sel', L.id); oa.vista = 'leads'; oa.f = 'novo'; }
   closeSheet(); renderOferta(); toast(antes ? 'Oferta renomeada.' : `Oferta “${nome}” criada. Agora importe a lista de leads e escreva os scripts.`);
 }
 function oaApagaListaForm() {
@@ -6084,7 +6233,7 @@ async function oaImportaOk() {
   const docs = oa.imp.novos.map((x, i) => oaLimpaLead({ id: 'l' + base + i.toString(36) + Math.random().toString(36).slice(2, 5), o: L.id, nome: x.nome, fones: x.fones, origem, criadoEm: agora + ':' + String(i).padStart(5, '0'), criadoPor: PERFIL_ID || 'matheus' }));
   try { docs.forEach(d => { oa.gw[d.id] = Date.now(); }); await oaCommit(OA_LD, docs); }
   catch (e) { if (b) { b.disabled = false; b.textContent = 'Tentar de novo'; } return oaErr('Não consegui importar agora. Confira a internet e tente de novo (nada foi duplicado).'); }
-  docs.forEach(d => oa.leads.set(d.id, d)); oaGuarda(); const n = docs.length; oa.imp = null; oa.f = 'todos'; oa.vista = 'leads';
+  docs.forEach(d => oa.leads.set(d.id, d)); oaGuarda(); const n = docs.length; oa.imp = null; oa.f = 'novo'; oa.vista = 'leads';
   closeSheet(); renderOferta(); toast(`${n.toLocaleString('pt-BR')} ${plural(n, 'lead importado', 'leads importados')} em ${L.nome}.`);
 }
 function oaAcao(a, el) {
@@ -6319,7 +6468,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02k';
+const VERSAO = '2026-12-02l';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
