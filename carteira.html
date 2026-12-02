@@ -756,7 +756,8 @@ button.pcs:hover{border-color:var(--tq)}
 .oa-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .oa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.oa-tools .ta{flex:1;min-width:200px}
 .oa-tab{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.oa-h,.oa-r{display:grid;grid-template-columns:minmax(0,1.3fr) 372px minmax(0,1.5fr);gap:12px;align-items:center;padding:11px 16px}
+.oa-h,.oa-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:12px;align-items:center;padding:11px 16px}
+@media (min-width:901px){.oa-tab.ct .oa-tl{grid-template-columns:280px minmax(0,1fr)}}
 .oa-fs{display:flex;flex-direction:column;gap:6px}.oa-nf{min-width:0}.oa-q{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}.oa-q i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}.oa-tl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
 .oa-h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
 .oa-r{border-bottom:1px solid var(--line);font-size:14px}.oa-r:last-child{border-bottom:0}
@@ -6051,12 +6052,10 @@ function oaLinha(l) {
     return `<div class="oa-tl"><div class="oa-nf">${!pode ? `<span class="oa-fone">${esc(n ? oaFmt(n) : 'Sem telefone')}</span>` : `<a class="oa-fone" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a} title="Chamar no WhatsApp">${esc(oaFmt(n))}</a>`}${quem}</div>`
       + `<div class="oa-ct">${!pode ? '' : `<a class="oa-b" href="${TESTE ? '#' : 'tel:+' + n}" data-act="oa-lig" ${a}>${OA_ICL}Ligação</a><a class="oa-b wa" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" ${a}>${WA_ICON}WhatsApp</a>`}</div></div>`;
   };
-  const falta = ctd ? oaLivres(l) : [];
-  const ult = !ctd ? '<span class="muted">Ainda não</span>' : falta.length ? `<span class="muted">Falta chamar o ${listaPt(falta.map(oaFinal))}</span><small>está em A contatar</small>` : `<span class="muted">${l.fones.length > 1 ? 'Todos os números chamados' : 'Chamado'}</span>`;
+  // 02/12 (pedido dele): sem a 3ª coluna ("Ainda não", "Falta chamar…"): só o lead e os números
   return `<div class="oa-r"><button class="oa-nm" data-act="oa-ver" data-id="${esc(l.id)}">${esc(l.nome ? nomeProprio(l.nome) : 'Sem nome')}${l.origem ? `<small class="og">${esc(l.origem)}</small>` : ''}${cli ? `<small>Já está na sua carteira: ${esc(nomeProprio(cli.nome))}</small>` : ''}</button>`
     // um telefone embaixo do outro, cada um com a sua Ligação e o seu WhatsApp (ele escolhe qual número chamar)
-    + `<div class="oa-fs">${nums.map(linha).join('')}</div>`
-    + `<div class="oa-ult">${ult}</div></div>`;
+    + `<div class="oa-fs">${nums.map(linha).join('')}</div></div>`;
 }
 function oaRenderTab() {
   const el = $('#oa-tab'), L = oa.listas.get(oa.sel); if (!el || !L) return;
@@ -6071,7 +6070,7 @@ function oaRenderTab() {
     return;
   }
   const tela = l.slice(0, oa.n), resto = l.length - tela.length;
-  el.innerHTML = `<div class="oa-tab"><div class="oa-h">${oa.f === 'ct' ? '<span>Lead · origem</span><span>Número chamado · quem e quando</span><span>Situação</span>' : '<span>Lead · origem</span><span>Telefone e contato</span><span>Último contato</span>'}</div>${tela.map(oaLinha).join('')}</div>`
+  el.innerHTML = `<div class="oa-tab${oa.f === 'ct' ? ' ct' : ''}"><div class="oa-h">${oa.f === 'ct' ? '<span>Lead · origem</span><span>Número chamado · quem e quando</span>' : '<span>Lead · origem</span><span>Telefone e contato</span>'}</div>${tela.map(oaLinha).join('')}</div>`
     + (resto > 0 ? `<button class="j8mais" data-act="oa-mais">Ver mais ${Math.min(100, resto)} <span class="muted">· ${resto.toLocaleString('pt-BR')} ${plural(resto, 'restante', 'restantes')}</span></button>` : '');
 }
 function oaScriptsHtml(L) {
@@ -6468,7 +6467,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02l';
+const VERSAO = '2026-12-02m';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
