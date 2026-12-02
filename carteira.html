@@ -1918,8 +1918,10 @@ function mensagemDoLink(c, d) {
   const [plural, fem] = { Casa: ['casas', true], Apartamento: ['apartamentos', false], Cobertura: ['coberturas', true], Terreno: ['terrenos', false] }[GRUPO[d.tc]] || ['imóveis', false];
   const art = fem ? 'a' : 'o', sing = tipo.split(' ').slice(1).join(' ');
   return comNome(tipo + ' está dentro do que você busca?') + '\n\n'
-    + comNome(`veja com calma ${art}s ${plural} que te enviei. ${fem ? 'Alguma delas' : 'Algum deles'} se aproxima do que você procura?`) + '\n\n'
-    + comNome(`veja com calma ${art} ${sing} que te enviei. Depois, me conte o que achou.`);
+    // 02/12 (pedido dele): a 2ª é para quando ele manda vários, de tipos diferentes: sempre "os imóveis"
+    + comNome('veja com calma os imóveis que te enviei. Depois, me conte o que achou.') + '\n\n'
+    // 02/12 (pedido dele, "mais quiet luxury"; escolheu esta entre 4)
+    + comNome(`quando tiver um momento, veja com calma ${art} ${sing} que te enviei. Gostaria de saber suas impressões.`);
 }
 // botão "Descritivo link": como o descritivo do PDF, o 1º toque prepara o imóvel se ainda não carregou
 function copiarMsgLink(btn, k, cliId) {
@@ -5817,7 +5819,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-01d';
+const VERSAO = '2026-12-02a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
