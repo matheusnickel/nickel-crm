@@ -1067,7 +1067,7 @@ const PERFIS = {
     corretor: { nome: 'MATHEUS NICKEL', cargo: 'Corretor de Imóveis', creci: 'CRECI-PR 53436', insta: '@matheus.nickel', whats: '(41) 98500-0305' } },
   // 20/11 (pedido dele): Gabriel Gomes com o mesmo acesso do Matheus (master: complemento, todas as imobiliárias, Parecer,
   // aprova os imóveis Nickel do Felipe), MAS com a carteira de clientes própria: os clientes do Matheus não aparecem para ele
-  gabriel: { nome: 'Gabriel Gomes', usuarios: ['gabriel', 'gabriel gomes'], hash: 'ca17a55dfc13791364501bf8f3e5adb20337c2c62275d00297802bf9691f3992', master: true, estoques: null, col: 'carteira_clientes_gabriel',
+  gabriel: { nome: 'Gabriel Gomes', usuarios: ['gabriel', 'gabriel gomes'], hash: '3dfd4b8e3b3b827fa5d9fdeea1b01a06943b0eb934ca18fc5f875f81e52642aa', master: true, estoques: null, col: 'carteira_clientes_gabriel',
     corretor: { nome: 'GABRIEL GOMES', cargo: 'Corretor de Imóveis', creci: 'CRECI-PR F55340' /* 23/11: sem WhatsApp e Instagram, pedido do Matheus */ } },
   felipe: { nome: 'Felipe Moreira', usuarios: ['felipe', 'felipe moreira'], hash: 'ba9f36c449a262653d632ea1cefbd90a062af02d7b5d3620a260515ee23896a6' /* senha trocada em 20/11 */, master: false, estoques: null /* desde 16/11 à noite: todas as imobiliárias (antes só J8) */, col: 'carteira_clientes_felipe',
     corretor: { nome: 'FELIPE MOREIRA' } }
@@ -6049,7 +6049,7 @@ function oaParse(txt, L) {
   let cur = null;
   for (const raw of String(txt || '').split(/\r?\n/)) {
     const line = raw.trim(); if (!line) continue;
-    if (/^(nome|name|cliente|telefone)s?\b/i.test(line) && !digits(line)) continue;
+    if ((/^(nome|name|cliente|telefone)s?\b/i.test(line) || !/[\p{L}\d]/u.test(line)) && !digits(line)) continue; // cabeçalho ou marcador solto ("* ")
     const { fones, trechos } = oaAchaFones(line);
     let nome = line; trechos.forEach(t => { nome = nome.replace(t, ' '); });
     nome = nome.replace(/[;\t|/]+/g, ' ').replace(/(^|\s),|,(\s|$)/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[-–:,.]+|[-–:,.]+$/g, '').trim();
@@ -6327,7 +6327,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02i';
+const VERSAO = '2026-12-02j';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
