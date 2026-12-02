@@ -6033,7 +6033,8 @@ function oaAcao(a, el) {
     case 'oa-lista-salva': oaListaSalva(); break;
     case 'oa-apaga-lista': oaApagaListaForm(); break;
     case 'oa-apaga-ok': { const L = oa.listas.get(oa.sel); if (L && MASTER) oaSalvaLista(Object.assign({}, L, { del: true })).then(() => { closeSheet(); toast('Oferta apagada.'); }, () => toast('Não consegui apagar agora. Tente de novo.')); break; }
-    case 'oa-wa': oaContato(id, 'wa'); break;
+    // 02/12 (pedido dele): além de abrir o WhatsApp com o texto na caixa, a mensagem já fica copiada (se o app não preencher, é só colar)
+    case 'oa-wa': { const l = oa.leads.get(id), m = l && oaMsg(l); if (m) copiarTexto(m).then(() => toast('Mensagem pronta no WhatsApp e copiada: se não aparecer, é só colar.'), () => {}); oaContato(id, 'wa'); break; }
     case 'oa-lig': if (TESTE) { /* base de teste: não liga */ } oaContato(id, 'lig'); break;
     case 'oa-sem': { const l = oa.leads.get(id); if (l && l.st !== 'base') oaMuda(id, l.res === 'sem' ? { res: '', resEm: '', resPor: '' } : { res: 'sem', resEm: nowLocal(), resPor: PERFIL_ID || 'matheus' }); break; }
     case 'oa-base': oa.conf = id; oaRenderTab(); break;
@@ -6252,7 +6253,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02f';
+const VERSAO = '2026-12-02g';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
