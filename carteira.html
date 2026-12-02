@@ -5812,8 +5812,9 @@ async function oaSalvaLista(L) {
 function oaMsg(l) {
   const L = oa.listas.get(l.o); if (!L) return '';
   const s = L.scripts.find(x => x.id === L.wa && x.txt.trim()) || L.scripts.find(x => x.txt.trim()); if (!s) return '';
-  const n = l.nome ? nomeProprio(firstName(l.nome)) : '';
-  let t = n ? s.txt.replace(/\{nome\}/gi, n) : s.txt.replace(/\s*,?\s*\{nome\}\s*([,!.]?)/gi, '$1').replace(/^\s*[,!.]\s*/, '');
+  // {nome} = primeiro nome; {nomecompleto} = nome inteiro ("Olá, Carlos Gomes!", script da Bicalho, 02/12). Sem nome, some com a vírgula
+  const n = l.nome ? nomeProprio(firstName(l.nome)) : '', nc = l.nome ? nomeProprio(l.nome) : '';
+  let t = n ? s.txt.replace(/\{nomecompleto\}/gi, nc).replace(/\{nome\}/gi, n) : s.txt.replace(/\s*,?\s*\{nome(?:completo)?\}\s*([,!.]?)/gi, '$1').replace(/^\s*[,!.]\s*/, '');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 const oaWa = l => `https://wa.me/${TESTE ? '' : waNumber(l.fone)}` + (oaMsg(l) ? '?text=' + encodeURIComponent(oaMsg(l)) : '');
@@ -5886,7 +5887,7 @@ function oaRenderTab() {
 }
 function oaScriptsHtml(L) {
   const pad = s => L.wa ? L.wa === s.id : L.scripts[0] === s;
-  return `<p class="pintro">O script marcado vai pronto no WhatsApp quando alguém toca no telefone ou em WhatsApp na lista de leads. Escreva {nome} onde entra o primeiro nome do lead.</p>
+  return `<p class="pintro">O script marcado vai pronto no WhatsApp quando alguém toca no telefone ou em WhatsApp na lista de leads. Escreva {nome} para o primeiro nome do lead ou {nomecompleto} para o nome inteiro.</p>
   <div class="oa-scripts">${L.scripts.map(s => `<div class="oa-sc"><h3>${esc(s.tit || 'Sem nome')}${pad(s) ? '<span class="oa-pad">VAI NO WHATSAPP</span>' : ''}</h3><div class="tx${s.txt.trim() ? '' : ' vz'}">${esc(s.txt.trim() || 'Ainda sem texto. Toque em Editar para escrever.')}</div>
     <div class="acts">${s.txt.trim() ? `<button class="oa-b" data-act="oa-sc-copia" data-v="${esc(s.id)}">Copiar</button>` : ''}<button class="oa-b" data-act="oa-sc-edita" data-v="${esc(s.id)}">Editar</button>${pad(s) ? '' : `<button class="oa-b wa" data-act="oa-sc-wa" data-v="${esc(s.id)}">${WA_ICON}Usar no WhatsApp</button>`}</div></div>`).join('')}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button class="btn-or sm" data-act="oa-sc-edita" data-v="">+ Script</button><button class="btn-ghost" data-act="oa-renomeia">Renomear oferta</button>${MASTER ? '<button class="link" data-act="oa-apaga-lista" style="color:var(--red)">Apagar oferta</button>' : ''}</div>`;
@@ -5919,7 +5920,7 @@ function oaScriptForm(sid) {
   oa.ed = { sid: s.id };
   openSheet(oaCab('Oferta ativa · ' + esc(L.nome), s.id ? 'Editar script' : 'Novo script') + `<div class="sh-b">
     <div class="fl"><label class="lbl" for="oa-st">Nome do script</label><input id="oa-st" value="${esc(s.tit)}" placeholder="Ex.: Primeira abordagem, Retorno, Disparo" autocomplete="off"></div>
-    <div class="fl"><label class="lbl" for="oa-sx">Texto<span class="hint">{nome} vira o primeiro nome do lead</span></label><textarea id="oa-sx" rows="10">${esc(s.txt)}</textarea></div><p class="vis-err" id="oa-err"></p></div>
+    <div class="fl"><label class="lbl" for="oa-sx">Texto<span class="hint">{nome} = primeiro nome · {nomecompleto} = nome inteiro</span></label><textarea id="oa-sx" rows="10">${esc(s.txt)}</textarea></div><p class="vis-err" id="oa-err"></p></div>
   <div class="sh-f">${s.id && L.scripts.length > 1 ? '<button class="link" data-act="oa-sc-apaga" style="margin-right:auto;color:var(--red)">Apagar</button>' : ''}<button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-sc-salva">Salvar</button></div>`, { kind: 'oferta' });
 }
 async function oaScriptSalva(apaga) {
@@ -6227,7 +6228,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02d';
+const VERSAO = '2026-12-02e';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
