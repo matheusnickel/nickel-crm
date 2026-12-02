@@ -7,6 +7,7 @@
 // Arquivo de imóvel que saiu do estoque NÃO é apagado: links já enviados continuam com prévia.
 // Roda depois de cada atualização dos estoques (o repetidos.mjs chama no fim). À mão: node scripts/previas.mjs
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import sharp from 'sharp';
 
 const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', j8loc: 'j8-locacao' };
 const DIR = new URL('../i/', import.meta.url);
@@ -115,7 +116,13 @@ try {
     if (capa) {
       const rf = await fetch(`${FB}/nickel_fotos${SUF}/${capa}?key=${KEY}&mask.fieldPaths=g`);
       const s = rf.ok ? (((await rf.json()).fields || {}).g || {}).stringValue : '';
-      if (s && s.startsWith('data:image/jpeg;base64,')) { await writeFile(new URL(nome + '.jpg', DIR), Buffer.from(s.slice(23), 'base64')); img = SITE + 'i/' + nome + '.jpg'; }
+      // 02/12: a foto da prévia em 1200×630 e leve (o WhatsApp não mostra foto acima de ~300 KB; as fotos novas têm até 680 KB)
+      if (s && s.startsWith('data:image/')) {
+        const bruto = Buffer.from(s.slice(s.indexOf(',') + 1), 'base64');
+        let q = 78, jpg = await sharp(bruto).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: q, mozjpeg: true }).toBuffer();
+        while (jpg.length > 180000 && q > 45) { q -= 8; jpg = await sharp(bruto).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: q, mozjpeg: true }).toBuffer(); }
+        await writeFile(new URL(nome + '.jpg', DIR), jpg); img = SITE + 'i/' + nome + '.jpg?v=' + jpg.length.toString(36);
+      }
     }
     // o mesmo arquivo das imobiliárias, com a foto daqui (Nickel: tipo das categorias da Carteira, não da J8)
     let html = previa('nickel', i); if (!html) continue;
