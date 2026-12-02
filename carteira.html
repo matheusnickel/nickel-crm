@@ -61,6 +61,8 @@ em{font-style:normal;color:var(--or)}
 .tabs button{padding:8px 16px;border-radius:4px;color:var(--text2);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s}
 .tabs button:hover{color:var(--text)}
 .tabs button.on{background:var(--tq);color:#fff}
+/* 02/12: com a aba Oferta, 8 abas: no notebook (até 1500 px) as abas ficam mais justas para o "+ Cliente" caber */
+@media (max-width:1500px){.tabs{margin-left:6px;gap:2px}.tabs button{padding:8px 10px;letter-spacing:.07em}.top{gap:14px}}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:14px;position:relative}
 .sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
 .sync::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--tq);flex-shrink:0}
@@ -71,6 +73,12 @@ em{font-style:normal;color:var(--or)}
 .menu{position:absolute;right:0;top:46px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:210px;box-shadow:var(--sh2);z-index:40}
 .menu button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:8px;font-weight:600;font-size:14px}
 .menu button:hover{background:var(--bg)}
+.menu-lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px;border-top:1px solid var(--line);margin-top:4px}
+.menu .mperfil{display:flex;align-items:center;gap:9px}.menu .mperfil i{width:9px;height:9px;border-radius:50%;flex:none}
+.menu .mperfil small{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}.menu .mperfil.on{color:var(--tq2)}
+#menu-perfis:not(:empty)+button{border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
+.perfil-bar{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:var(--onink);font-size:13px;padding:7px 16px;text-align:center}
+.perfil-bar button{background:var(--or);color:#fff;font-weight:600;font-size:12.5px;padding:5px 13px;border-radius:99px}
 .teste{background:repeating-linear-gradient(135deg,#f6e3b4,#f6e3b4 10px,#efd79b 10px,#efd79b 20px);color:#5a4210;text-align:center;font-weight:700;font-size:11.5px;letter-spacing:.14em;padding:5px}
 
 /* botões: o laranja é sempre ação (abrir conversa, baixar PDF, cadastrar) */
@@ -732,6 +740,40 @@ button.pcs:hover{border-color:var(--tq)}
 .ag-dia .pts{display:flex;gap:3px;height:6px}
 .ag-dia .pts i{width:6px;height:6px;border-radius:50%}
 .ag-m{background:var(--agm)}.ag-g{background:var(--agg)}.ag-f{background:var(--agf)}
+/* OFERTA ATIVA (02/12) */
+.oa-listas{margin-top:18px}.chip.oa-nova{border-style:dashed}
+.oa-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.oa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.oa-tools .ta{flex:1;min-width:200px}
+.oa-tab{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.oa-h,.oa-r{display:grid;grid-template-columns:minmax(0,1.4fr) 150px 210px minmax(0,1.2fr) minmax(0,1.5fr);gap:12px;align-items:center;padding:11px 16px}
+.oa-h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
+.oa-r{border-bottom:1px solid var(--line);font-size:14px}.oa-r:last-child{border-bottom:0}
+.oa-nm{font-weight:600;text-align:left;color:var(--text);overflow-wrap:anywhere}.oa-nm small{display:block;font-weight:600;color:var(--warn);font-size:12px}
+.oa-fone{font-weight:600;color:var(--tq2);white-space:nowrap}a.oa-fone:hover{text-decoration:underline}
+.oa-ct,.oa-res{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.oa-res{justify-content:flex-end}
+.oa-b{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--text2);background:var(--card);white-space:nowrap}
+.oa-b:hover{border-color:var(--tq);color:var(--tq2)}.oa-b svg{width:15px;height:15px;flex:none}
+.oa-b.wa{color:#1f8f55;border-color:rgba(31,143,85,.35)}
+.oa-b.sem.on{background:var(--warnbg);border-color:#e0b25a;color:var(--warn)}
+.oa-b.base{background:var(--or);border-color:var(--or);color:#fff}.oa-b.base.conf{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.oa-ult{font-size:13px;color:var(--text2)}.oa-ult b{font-weight:600}.oa-ult small{display:block;color:var(--muted);font-size:12px}
+.oa-ult i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.oa-r.na-base{background:var(--bg)}.oa-r.na-base .oa-nm,.oa-r.na-base .oa-fone,.oa-r.na-base .oa-ult{color:var(--muted)}
+.oa-tagb{font-size:12px;font-weight:600;color:var(--text2);background:var(--bg2);border-radius:6px;padding:4px 9px}
+.oa-scripts{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.oa-sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.oa-sc h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oa-sc .tx{white-space:pre-wrap;font-size:14px;color:var(--text2);line-height:1.55}.oa-sc .tx.vz{color:var(--faint);font-style:italic}
+.oa-sc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.oa-pad{font-size:10.5px;font-weight:700;color:#1f8f55;background:rgba(31,143,85,.1);border-radius:6px;padding:2px 7px;letter-spacing:.05em}
+.oa-prev{font-size:13.5px;color:var(--text2);background:var(--bg);border-radius:10px;padding:10px 12px}.oa-prev b{color:var(--text)}
+.oa-hist{display:flex;flex-direction:column;gap:6px;font-size:13.5px}.oa-hist div{display:flex;gap:8px;align-items:center}
+.oa-hist i{width:8px;height:8px;border-radius:50%;flex:none}
+@media (max-width:900px){
+  .oa-h{display:none}
+  .oa-r{grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;padding:13px 14px}
+  .oa-ct,.oa-ult,.oa-res{grid-column:1/-1}.oa-res{justify-content:flex-start}
+}
 .ag-lista{display:flex;flex-direction:column;gap:2px}
 .ag-dt{font-size:18px;font-weight:600;margin:2px 0 10px}
 .ag-dt small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);text-transform:none;margin-top:2px}
@@ -846,6 +888,7 @@ nav.bnav button{min-width:0}
 <body>
 
 <div id="teste-bar" class="teste hidden">BASE DE TESTE · NADA AQUI É REAL</div>
+<div id="perfil-bar" class="perfil-bar hidden"></div>
 
 <!-- LOGIN -->
 <div id="login" class="login hidden">
@@ -871,6 +914,7 @@ nav.bnav button{min-width:0}
     <nav class="tabs">
       <button data-tab="clientes" class="on">Clientes</button>
       <button data-tab="agenda">Agenda</button>
+      <button data-tab="oferta">Oferta</button>
       <button data-tab="imoveis">Imóveis</button>
       <button data-tab="locacao">Locação</button>
       <button data-tab="metricas">Métricas</button>
@@ -889,6 +933,7 @@ nav.bnav button{min-width:0}
           <button data-act="tema-set" data-v="claro"><i class="sw claro"></i>Claro</button>
           <button data-act="tema-set" data-v="original"><i class="sw original"></i>Original (escuro)</button>
         </div>
+        <div id="menu-perfis"></div>
         <button data-act="sair">Sair deste aparelho</button>
       </div>
     </div>
@@ -943,6 +988,13 @@ nav.bnav button{min-width:0}
       <div class="ag-wrap"><div class="ag-cal" id="ag-cal"></div><div id="ag-dia"></div></div>
     </section>
 
+    <!-- OFERTA ATIVA (02/12): listas de leads para ligar ou chamar no WhatsApp; a única aba que a equipe toda vê e mexe junta -->
+    <section id="v-oferta" class="hidden">
+      <div class="phd"><div class="ttl"><span class="kick">Equipe Nickel · todos veem</span><h1>Oferta ativa</h1></div><span class="sub" id="oa-sync"></span></div>
+      <div class="chips sm oa-listas" id="oa-listas"></div>
+      <div id="oa-corpo"></div>
+    </section>
+
     <!-- CLIENTES -->
     <section id="v-clientes">
       <div class="phd"><div class="ttl"><span class="kick" id="c-hoje"></span><h1>Clientes</h1></div><span class="cnt" id="c-title"></span></div>
@@ -959,6 +1011,7 @@ nav.bnav button{min-width:0}
   <nav class="bnav">
     <button data-tab="clientes" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 4.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Clientes</button>
     <button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+    <button data-tab="oferta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Oferta</button>
     <button data-tab="imoveis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/></svg>Imóveis</button>
     <button data-tab="locacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2 2"/></svg>Locação</button>
     <button data-tab="metricas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Métricas</button>
@@ -985,7 +1038,8 @@ const TESTE = new URLSearchParams(location.search).get('base') === 'teste';
 // Parecer próprio, PDF só com o nome dele.
 // A senha não fica escrita aqui: só o SHA-256 dela (com o prefixo "carteira-nickel:").
 const PERFIS = {
-  matheus: { nome: 'Matheus Nickel', usuarios: ['matheus', 'matheus nickel'], hash: '18ad40b356ed78cf279f05bac632061e5cc24d842649fc99566bb98f7575ce23', master: true, estoques: null, col: 'carteira_clientes',
+  // 02/12 (pedido dele): senha do Matheus trocada (só o hash fica aqui); as do Gabriel e do Felipe continuam as mesmas
+  matheus: { nome: 'Matheus Nickel', usuarios: ['matheus', 'matheus nickel'], hash: '293d9b93a3e19b8d13c1ab87de04f5109a4eb27f9c0ac727da1c7d6c6c7dd41d', master: true, estoques: null, col: 'carteira_clientes',
     corretor: { nome: 'MATHEUS NICKEL', cargo: 'Corretor de Imóveis', creci: 'CRECI-PR 53436', insta: '@matheus.nickel', whats: '(41) 98500-0305' } },
   // 20/11 (pedido dele): Gabriel Gomes com o mesmo acesso do Matheus (master: complemento, todas as imobiliárias, Parecer,
   // aprova os imóveis Nickel do Felipe), MAS com a carteira de clientes própria: os clientes do Matheus não aparecem para ele
@@ -1008,6 +1062,14 @@ const PERFIL_ID = (() => {
   } catch (e) { return null; }
 })();
 const PERFIL = PERFIS[PERFIL_ID || 'matheus'], MASTER = PERFIL.master;
+// 02/12 (pedido dele): quem entrou como master (Matheus ou Gabriel) abre os outros perfis pelo menu, sem senha, e volta para o seu.
+// Fica guardado neste aparelho quem é o master; o Felipe entrando pela tela de senha apaga essa marca.
+const LS_MASTER = 'carteira_master';
+const MASTER_ORIGEM = (() => {
+  try { const m = JSON.parse(localStorage.getItem(LS_MASTER)); if (m && PERFIS[m.p] && PERFIS[m.p].master && PERFIS[m.p].hash.slice(0, 12) === m.h) return m.p; } catch (e) {}
+  return MASTER && PERFIL_ID ? PERFIL_ID : null;
+})();
+if (MASTER_ORIGEM && MASTER_ORIGEM === PERFIL_ID) { try { localStorage.setItem(LS_MASTER, JSON.stringify({ p: PERFIL_ID, h: PERFIL.hash.slice(0, 12) })); } catch (e) {} }
 const COL = PERFIL.col + (TESTE ? '_TESTE_CLAUDE' : '');
 const LS_CACHE = 'carteira_cache_' + COL, LS_PEND = 'carteira_pending_' + COL;
 const ALIMENTAR_DIAS = 14; // ativo sem receber imóvel há esse tanto de dias = precisa ser alimentado
@@ -5055,13 +5117,14 @@ function renderAll() {
 function go(tab) {
   if (tab === 'voz' && !MASTER) tab = 'clientes'; // perguntar por voz: só Matheus e Gabriel (23/11, pedido do Matheus)
   ui.tab = tab;
-  ['clientes', 'agenda', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz'].forEach(t => $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' ? 'imoveis' : tab)));
+  ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz'].forEach(t => $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' ? 'imoveis' : tab)));
   if (tab === 'metricas') renderMetricas();
   if (tab === 'agenda') { renderAgenda(); agCarrega(ag.mes); }
+  if (tab === 'oferta') { renderOferta(); oaCarrega(); }
   if (tab === 'voz') renderVoz();
   if (tab === 'nickel') { renderNickel(); carregaNickel().then(ok => { if (ok && ui.tab === 'nickel') nkAtualizaTudo(); }); }
   // o "+" flutuante do celular: na aba Nickel cadastra imóvel; nas outras, cliente
-  const fab = $('.fab'); if (fab) { fab.dataset.act = tab === 'nickel' ? 'nk-novo' : tab === 'agenda' ? 'ag-novo' : 'novo'; fab.setAttribute('aria-label', tab === 'nickel' ? 'Novo imóvel' : tab === 'agenda' ? 'Novo compromisso' : 'Novo cliente'); }
+  const fab = $('.fab'); if (fab) { fab.dataset.act = tab === 'nickel' ? 'nk-novo' : tab === 'agenda' ? 'ag-novo' : tab === 'oferta' ? 'oa-lead' : 'novo'; fab.setAttribute('aria-label', tab === 'nickel' ? 'Novo imóvel' : tab === 'agenda' ? 'Novo compromisso' : tab === 'oferta' ? 'Novo lead' : 'Novo cliente'); }
   if (tab === 'pareceres') { renderPareceres(); carregaPareceres(); }
   if (tab === 'imoveis' || tab === 'locacao') renderImoveis();
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -5652,6 +5715,329 @@ function agAcao(a, el) {
 }
 document.addEventListener('input', e => { if (e.target.id === 'ag-q' && ag.f) { ag.f.q = e.target.value; const r = $('#ag-res'); if (r) r.innerHTML = agResultados(); } });
 
+// ── OFERTA ATIVA (02/12, pedido dele) ──
+// Listas de leads (ex.: Bicalho, Retrofit) para a equipe ligar ou chamar no WhatsApp. É a ÚNICA aba que todos os perfis (Matheus,
+// Gabriel, Felipe) veem e mexem juntos: Firebase oferta_listas (a oferta e os scripts dela) e oferta_leads (um documento por lead).
+// Tocar no telefone, em WhatsApp ou em Ligação já registra o contato com data, hora e quem fez. "Mandar para a minha base" cadastra o
+// lead como cliente na carteira de quem mandou e a linha fica apagada, sem WhatsApp (ninguém mais chama). "Sem sucesso" deixa o lead
+// na lista para outro tentar. Leitura: a 1ª vez neste aparelho lê tudo; depois só o que mudou (campo sy), de 30 em 30 s com a aba aberta.
+const OA_SUF = TESTE ? '_TESTE_CLAUDE' : '';
+const OA_COL = 'oferta_listas' + OA_SUF, OA_LD = 'oferta_leads' + OA_SUF, OA_LS = 'carteira_oferta' + (TESTE ? '_t' : '');
+const OA_DOC = FB_ROOT.replace(/^https:\/\/firestore\.googleapis\.com\/v1\//, '');
+const OA_FILTROS = [['todos', 'Todos'], ['novo', 'A contatar'], ['ct', 'Contatados'], ['sem', 'Sem sucesso'], ['base', 'Foram para a base']];
+const OA_ICL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+function oaLimpaLista(o) {
+  o = o || {};
+  return { id: String(o.id || ''), nome: String(o.nome || ''), scripts: (Array.isArray(o.scripts) ? o.scripts : []).filter(s => s && s.id).map(s => ({ id: String(s.id), tit: String(s.tit || ''), txt: String(s.txt || '') })),
+    wa: String(o.wa || ''), del: !!o.del, criadoEm: String(o.criadoEm || ''), criadoPor: String(o.criadoPor || '') };
+}
+function oaLimpaLead(o) {
+  o = o || {};
+  return { id: String(o.id || ''), o: String(o.o || ''), nome: String(o.nome || ''), fone: digits(o.fone),
+    ct: (Array.isArray(o.ct) ? o.ct : []).filter(x => x && x.em).map(x => ({ t: x.t === 'lig' ? 'lig' : 'wa', em: String(x.em), por: String(x.por || '') })),
+    res: o.res === 'sem' ? 'sem' : '', resEm: String(o.resEm || ''), resPor: String(o.resPor || ''),
+    st: o.st === 'base' ? 'base' : '', baseDe: String(o.baseDe || ''), baseEm: String(o.baseEm || ''), cl: String(o.cl || ''),
+    del: !!o.del, criadoEm: String(o.criadoEm || ''), criadoPor: String(o.criadoPor || '') };
+}
+const oa = (() => { const c = lsGet(OA_LS, null) || {}; return { listas: new Map((c.listas || []).map(x => [x.id, oaLimpaLista(x)])), leads: new Map((c.leads || []).map(x => [x.id, oaLimpaLead(x)])), vez: c.vez || 0,
+  sel: lsGet(OA_LS + '_sel', ''), vista: 'leads', f: 'todos', q: '', n: 60, erro: false, lendo: false, conf: '', gw: {}, imp: null, ed: null }; })();
+const oaNome = p => firstName((PERFIS[p] || {}).nome || p || '');
+const oaGuarda = () => { try { localStorage.setItem(OA_LS, JSON.stringify({ listas: [...oa.listas.values()], leads: [...oa.leads.values()], vez: oa.vez })); } catch (e) {} };
+const oaDe = d => Object.assign(fromFs({ mapValue: { fields: d.fields || {} } }), { id: d.name.split('/').pop() });
+const oaLeadsDa = o => [...oa.leads.values()].filter(l => l.o === o && !l.del);
+const oaUlt = l => l.ct[l.ct.length - 1];
+const oaQuando = iso => { if (!iso) return ''; const d = iso.slice(0, 10), h = iso.slice(11, 16); return (d === hojeISO() ? 'hoje' : fmtShort(d)) + (h ? ' às ' + h : ''); };
+const oaFiltro = { todos: () => true, novo: l => l.st !== 'base' && !l.ct.length, ct: l => l.st !== 'base' && l.ct.length > 0 && l.res !== 'sem', sem: l => l.st !== 'base' && l.res === 'sem', base: l => l.st === 'base' };
+async function oaLeTudo(col) {
+  const out = []; let tok = '';
+  do {
+    const r = await fetch(`${FB_ROOT}/${col}?key=${FB_KEY}&pageSize=300` + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(); (j.documents || []).forEach(d => out.push(oaDe(d))); tok = j.nextPageToken || '';
+  } while (tok);
+  return out;
+}
+async function oaCarrega(tudo) {
+  if (oa.lendo) return; oa.lendo = true; const t0 = Date.now();
+  try {
+    const listas = await oaLeTudo(OA_COL); // poucas: lê todas (1 leitura por oferta)
+    oa.listas = new Map(listas.map(oaLimpaLista).filter(x => !x.del).map(x => [x.id, x]));
+    let leads;
+    if (tudo || !oa.vez) leads = await oaLeTudo(OA_LD);
+    else {
+      const r = await fetch(`${FB_ROOT}:runQuery?key=${FB_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: OA_LD }],
+        where: { fieldFilter: { field: { fieldPath: 'sy' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: new Date(oa.vez - 5 * 6e4).toISOString() } } } } }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      leads = (await r.json()).filter(x => x.document).map(x => oaDe(x.document));
+    }
+    if (tudo || !oa.vez) { const m = new Map(); oa.leads.forEach((l, id) => { if ((oa.gw[id] || 0) >= t0) m.set(id, l); }); oa.leads = m; }
+    leads.forEach(x => { const l = oaLimpaLead(x); if ((oa.gw[l.id] || 0) >= t0) return; if (l.del) oa.leads.delete(l.id); else oa.leads.set(l.id, l); }); // gravado aqui durante a leitura: fica o daqui
+    oa.vez = t0; oa.erro = false; oaGuarda();
+  } catch (e) { oa.erro = true; }
+  oa.lendo = false;
+  if (ui.tab === 'oferta') renderOferta();
+}
+setInterval(() => { if (ui.tab === 'oferta' && document.visibilityState === 'visible' && !$('#app').classList.contains('hidden')) oaCarrega(); }, 30000);
+// grava só os campos que mudaram (dois corretores mexendo no mesmo lead não apagam o que o outro fez)
+async function oaGrava(id, campos) {
+  oa.gw[id] = Date.now();
+  const f = Object.assign({}, campos, { sy: new Date().toISOString() });
+  const r = await fetch(`${FB_ROOT}/${OA_LD}/${encodeURIComponent(id)}?key=${FB_KEY}&` + Object.keys(f).map(k => 'updateMask.fieldPaths=' + k).join('&'),
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: toFs(f).mapValue.fields }) });
+  oa.gw[id] = Date.now();
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+}
+async function oaMuda(id, campos) {
+  const l = oa.leads.get(id); if (!l) return false;
+  const antes = JSON.parse(JSON.stringify(l));
+  Object.assign(l, campos); oaGuarda(); oaRenderTab(); oaContagens();
+  try { await oaGrava(id, campos); return true; }
+  catch (e) { oa.leads.set(id, antes); oaGuarda(); oaRenderTab(); oaContagens(); toast('Não consegui salvar agora. Confira a internet e tente de novo.'); return false; }
+}
+// muitos documentos de uma vez (importar a lista): até 400 por envio
+async function oaCommit(col, docs) {
+  for (let i = 0; i < docs.length; i += 400) {
+    const writes = docs.slice(i, i + 400).map(o => ({ update: { name: `${OA_DOC}/${col}/${o.id}`, fields: docFields(Object.assign({}, o, { sy: new Date().toISOString() })) } }));
+    const r = await fetch(`${FB_ROOT}:commit?key=${FB_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+}
+async function oaSalvaLista(L) {
+  const r = await fetch(`${FB_ROOT}/${OA_COL}/${encodeURIComponent(L.id)}?key=${FB_KEY}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: docFields(Object.assign({}, L, { sy: new Date().toISOString() })) }) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  if (L.del) oa.listas.delete(L.id); else oa.listas.set(L.id, L);
+  oaGuarda(); renderOferta();
+}
+// o script que vai pronto no WhatsApp, com o primeiro nome do lead no lugar de {nome}
+function oaMsg(l) {
+  const L = oa.listas.get(l.o); if (!L) return '';
+  const s = L.scripts.find(x => x.id === L.wa && x.txt.trim()) || L.scripts.find(x => x.txt.trim()); if (!s) return '';
+  const n = l.nome ? nomeProprio(firstName(l.nome)) : '';
+  let t = n ? s.txt.replace(/\{nome\}/gi, n) : s.txt.replace(/\s*,?\s*\{nome\}\s*([,!.]?)/gi, '$1').replace(/^\s*[,!.]\s*/, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const oaWa = l => `https://wa.me/${TESTE ? '' : waNumber(l.fone)}` + (oaMsg(l) ? '?text=' + encodeURIComponent(oaMsg(l)) : '');
+function oaContato(id, t) {
+  const l = oa.leads.get(id); if (!l || l.st === 'base') return;
+  // depois do clique: redesenhar a linha na hora tiraria o link da página e o WhatsApp/ligação não abriria
+  setTimeout(() => oaMuda(id, { ct: l.ct.concat({ t, em: nowLocal(), por: PERFIL_ID || 'matheus' }).slice(-30) }), 0);
+}
+function oaBase(id) {
+  const l = oa.leads.get(id), L = l && oa.listas.get(l.o); oa.conf = ''; if (!l || l.st === 'base') { oaRenderTab(); return; }
+  let c = digits(l.fone).length >= 10 ? donoDoFone(l.fone) : null; const novo = !c;
+  if (novo) c = saveClient({ id: newId('c'), nome: l.nome || fmtFone(l.fone), whats: waNumber(l.fone), tiposV: 2, status: 'ativo', etapa: 'qual', origem: 'Oferta ativa' + (L ? ' · ' + L.nome : ''), criadoEm: nowLocal(), envios: [] });
+  oaMuda(id, { st: 'base', baseDe: PERFIL_ID || 'matheus', baseEm: nowLocal(), cl: c.id }).then(ok => {
+    if (!ok) { if (novo) removeClient(c.id); return; }
+    toast(novo ? `${nomeProprio(firstName(c.nome))} entrou na sua carteira. Complete o perfil na ficha.` : `${nomeProprio(firstName(c.nome))} já era seu cliente.`, { label: 'Abrir ficha', fn: () => renderFicha(c.id) });
+  });
+}
+function oaContagens() {
+  const el = $('#oa-listas'); if (!el || ui.tab !== 'oferta') return;
+  el.querySelectorAll('[data-act="oa-sel"] .n').forEach(n => { const id = n.parentElement.dataset.v; n.textContent = oaLeadsDa(id).filter(l => l.st !== 'base').length; });
+  const L = oa.listas.get(oa.sel); if (!L) return; const todos = oaLeadsDa(L.id);
+  document.querySelectorAll('[data-act="oa-f"] .n').forEach(n => { n.textContent = todos.filter(oaFiltro[n.parentElement.dataset.v]).length; });
+}
+function renderOferta() {
+  const el = $('#oa-listas'); if (!el) return;
+  const ls = [...oa.listas.values()].sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || a.nome.localeCompare(b.nome));
+  if (!oa.listas.has(oa.sel)) oa.sel = ls[0] ? ls[0].id : '';
+  $('#oa-sync').textContent = oa.erro ? 'Sem conexão agora · mostrando o que já estava salvo' : '';
+  el.innerHTML = ls.map(x => `<button class="chip${x.id === oa.sel ? ' on' : ''}" data-act="oa-sel" data-v="${esc(x.id)}">${esc(x.nome)}<span class="n">${oaLeadsDa(x.id).filter(l => l.st !== 'base').length}</span></button>`).join('')
+    + `<button class="chip oa-nova" data-act="oa-nova">+ Nova oferta</button>`;
+  const L = oa.listas.get(oa.sel), c = $('#oa-corpo');
+  if (!L) {
+    c.innerHTML = oa.lendo && !oa.vez ? '<p class="muted" style="margin-top:18px">Carregando…</p>' : `<div class="empty" style="margin-top:18px"><h3>Nenhuma oferta ainda</h3><p>Crie uma oferta (ex.: Bicalho, Retrofit), cadastre a lista de leads e escreva os scripts. A equipe toda vê e mexe junto.</p><button class="btn-or" data-act="oa-nova">+ Nova oferta</button></div>`;
+    return;
+  }
+  const todos = oaLeadsDa(L.id);
+  c.innerHTML = `<div class="oa-sub"><div class="modo">${[['leads', 'Leads · ' + todos.length.toLocaleString('pt-BR')], ['scripts', 'Scripts · ' + L.scripts.length]].map(([k, l]) => `<button class="${oa.vista === k ? 'on' : ''}" data-act="oa-vista" data-v="${k}">${l}</button>`).join('')}</div></div>`
+    + (oa.vista === 'scripts' ? oaScriptsHtml(L)
+      : `<div class="oa-tools"><div class="ta"><input id="oa-q" type="search" placeholder="Nome ou telefone…" autocomplete="off" value="${esc(oa.q)}" aria-label="Buscar lead"></div><button class="btn-ghost" data-act="oa-lead">+ Lead</button><button class="btn-or sm" data-act="oa-importa">Importar lista</button></div>
+      <div class="chips sm" style="margin-top:12px">${OA_FILTROS.map(([k, l]) => `<button class="chip${oa.f === k ? ' on' : ''}" data-act="oa-f" data-v="${k}">${l}<span class="n">${todos.filter(oaFiltro[k]).length}</span></button>`).join('')}</div><div id="oa-tab"></div>`);
+  if (oa.vista !== 'scripts') oaRenderTab();
+}
+function oaLinha(l) {
+  const u = oaUlt(l), base = l.st === 'base', cli = !base && digits(l.fone).length >= 10 ? donoDoFone(l.fone) : null, wa = oaWa(l);
+  const ult = u ? `<b>${u.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(u.em)}<small><i class="${AG_COR[u.por] || ''}"></i>${esc(oaNome(u.por))}${l.ct.length > 1 ? ` · ${l.ct.length} contatos` : ''}</small>` : '<span class="muted">Ainda não</span>';
+  const res = base ? `<span class="oa-tagb">Na base de ${esc(oaNome(l.baseDe))} · ${oaQuando(l.baseEm)}</span>${l.baseDe === PERFIL_ID && byId(l.cl) ? `<button class="oa-b" data-act="oa-ficha" data-id="${esc(l.cl)}">Abrir ficha</button>` : ''}${MASTER || l.baseDe === PERFIL_ID ? `<button class="link" data-act="oa-devolve" data-id="${esc(l.id)}">Devolver</button>` : ''}`
+    : `<button class="oa-b sem${l.res === 'sem' ? ' on' : ''}" data-act="oa-sem" data-id="${esc(l.id)}">Sem sucesso</button>`
+      + (oa.conf === l.id ? `<button class="oa-b base conf" data-act="oa-base-ok" data-id="${esc(l.id)}">Confirmar: para a minha carteira</button><button class="link" data-act="oa-base-x">Cancelar</button>` : `<button class="oa-b base" data-act="oa-base" data-id="${esc(l.id)}">Mandar para a minha base</button>`);
+  return `<div class="oa-r${base ? ' na-base' : ''}"><button class="oa-nm" data-act="oa-ver" data-id="${esc(l.id)}">${esc(l.nome ? nomeProprio(l.nome) : 'Sem nome')}${cli ? `<small>Já está na sua carteira: ${esc(nomeProprio(cli.nome))}</small>` : ''}</button>`
+    + (base ? `<span class="oa-fone">${esc(fmtFone(l.fone))}</span>` : `<a class="oa-fone" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" data-id="${esc(l.id)}" title="Chamar no WhatsApp">${esc(fmtFone(l.fone))}</a>`)
+    + `<div class="oa-ct">${base ? '' : `<a class="oa-b" href="${TESTE ? '#' : 'tel:+' + waNumber(l.fone)}" data-act="oa-lig" data-id="${esc(l.id)}">${OA_ICL}Ligação</a><a class="oa-b wa" href="${esc(wa)}" target="_blank" rel="noopener" data-act="oa-wa" data-id="${esc(l.id)}">${WA_ICON}WhatsApp</a>`}</div>`
+    + `<div class="oa-ult">${ult}</div><div class="oa-res">${res}</div></div>`;
+}
+function oaRenderTab() {
+  const el = $('#oa-tab'), L = oa.listas.get(oa.sel); if (!el || !L) return;
+  const total = oaLeadsDa(L.id), qd = digits(oa.q), qn = norm(oa.q);
+  let l = total.filter(oaFiltro[oa.f] || oaFiltro.todos);
+  if (oa.q.trim()) l = l.filter(x => (qn && norm(x.nome).includes(qn)) || (qd.length >= 3 && x.fone.includes(qd)));
+  const ultEm = x => (oaUlt(x) || {}).em || '';
+  if (oa.f === 'ct' || oa.f === 'sem') l.sort((a, b) => ultEm(b).localeCompare(ultEm(a)));
+  else if (oa.f === 'base') l.sort((a, b) => b.baseEm.localeCompare(a.baseEm));
+  else l.sort((a, b) => (a.st === 'base') - (b.st === 'base') || a.criadoEm.localeCompare(b.criadoEm) || a.nome.localeCompare(b.nome));
+  if (!l.length) {
+    el.innerHTML = `<div class="empty" style="margin-top:14px"><h3>${total.length ? 'Nenhum lead aqui' : 'A lista está vazia'}</h3><p>${total.length ? 'Nenhum lead com esse filtro ou essa busca.' : 'Cole a lista de nomes e telefones em “Importar lista” ou cadastre um por um em “+ Lead”.'}</p></div>`;
+    return;
+  }
+  const tela = l.slice(0, oa.n), resto = l.length - tela.length;
+  el.innerHTML = `<div class="oa-tab"><div class="oa-h"><span>Lead</span><span>Telefone</span><span>Contato</span><span>Último contato</span><span>Resultado</span></div>${tela.map(oaLinha).join('')}</div>`
+    + (resto > 0 ? `<button class="j8mais" data-act="oa-mais">Ver mais ${Math.min(100, resto)} <span class="muted">· ${resto.toLocaleString('pt-BR')} ${plural(resto, 'restante', 'restantes')}</span></button>` : '');
+}
+function oaScriptsHtml(L) {
+  const pad = s => L.wa ? L.wa === s.id : L.scripts[0] === s;
+  return `<p class="pintro">O script marcado vai pronto no WhatsApp quando alguém toca no telefone ou em WhatsApp na lista de leads. Escreva {nome} onde entra o primeiro nome do lead.</p>
+  <div class="oa-scripts">${L.scripts.map(s => `<div class="oa-sc"><h3>${esc(s.tit || 'Sem nome')}${pad(s) ? '<span class="oa-pad">VAI NO WHATSAPP</span>' : ''}</h3><div class="tx${s.txt.trim() ? '' : ' vz'}">${esc(s.txt.trim() || 'Ainda sem texto. Toque em Editar para escrever.')}</div>
+    <div class="acts">${s.txt.trim() ? `<button class="oa-b" data-act="oa-sc-copia" data-v="${esc(s.id)}">Copiar</button>` : ''}<button class="oa-b" data-act="oa-sc-edita" data-v="${esc(s.id)}">Editar</button>${pad(s) ? '' : `<button class="oa-b wa" data-act="oa-sc-wa" data-v="${esc(s.id)}">${WA_ICON}Usar no WhatsApp</button>`}</div></div>`).join('')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button class="btn-or sm" data-act="oa-sc-edita" data-v="">+ Script</button><button class="btn-ghost" data-act="oa-renomeia">Renomear oferta</button>${MASTER ? '<button class="link" data-act="oa-apaga-lista" style="color:var(--red)">Apagar oferta</button>' : ''}</div>`;
+}
+// ── folhas: oferta, script, lead, importar ──
+const oaCab = (kick, tit) => `<div class="sh-h"><div style="min-width:0"><div class="kick">${kick}</div><h2>${tit}</h2></div><button class="x" data-act="close" aria-label="Fechar">×</button></div>`;
+const oaErr = m => { const x = $('#oa-err'); if (x) x.textContent = m; else toast(m); };
+function oaListaForm(L) {
+  oa.ed = { lista: L ? L.id : '' };
+  openSheet(oaCab('Oferta ativa', L ? 'Renomear oferta' : 'Nova oferta') + `<div class="sh-b"><div class="fl"><label class="lbl" for="oa-ln">Nome da oferta</label><input id="oa-ln" value="${esc(L ? L.nome : '')}" placeholder="Ex.: Bicalho, Retrofit" autocomplete="off"></div><p class="vis-err" id="oa-err"></p></div>
+  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-lista-salva">${L ? 'Salvar' : 'Criar oferta'}</button></div>`, { kind: 'oferta' });
+  setTimeout(() => { const x = $('#oa-ln'); if (x) x.focus(); }, 40);
+}
+async function oaListaSalva() {
+  const nome = ($('#oa-ln') || {}).value.trim(); if (!nome) return oaErr('Escreva o nome da oferta.');
+  const antes = oa.ed && oa.ed.lista ? oa.listas.get(oa.ed.lista) : null, sid = newId('s');
+  const L = antes ? Object.assign({}, antes, { nome }) : oaLimpaLista({ id: newId('o'), nome, scripts: [{ id: sid, tit: 'Primeira abordagem', txt: '' }], wa: sid, criadoEm: nowLocal(), criadoPor: PERFIL_ID || 'matheus' });
+  try { await oaSalvaLista(L); } catch (e) { return oaErr('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+  if (!antes) { oa.sel = L.id; lsSet(OA_LS + '_sel', L.id); oa.vista = 'leads'; oa.f = 'todos'; }
+  closeSheet(); renderOferta(); toast(antes ? 'Oferta renomeada.' : `Oferta “${nome}” criada. Agora importe a lista de leads e escreva os scripts.`);
+}
+function oaApagaListaForm() {
+  const L = oa.listas.get(oa.sel); if (!L || !MASTER) return; const n = oaLeadsDa(L.id).length;
+  openSheet(oaCab('Oferta ativa', 'Apagar oferta') + `<div class="sh-b"><p>Apagar a oferta <b>${esc(L.nome)}</b>${n ? ` e os ${n.toLocaleString('pt-BR')} leads dela` : ''}? Ela some para a equipe toda. Os clientes que já foram para a base de alguém continuam na carteira.</p></div>
+  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-apaga-ok" style="background:var(--red)">Apagar oferta</button></div>`, { kind: 'oferta' });
+}
+function oaScriptForm(sid) {
+  const L = oa.listas.get(oa.sel); if (!L) return;
+  const s = L.scripts.find(x => x.id === sid) || { id: '', tit: '', txt: '' };
+  oa.ed = { sid: s.id };
+  openSheet(oaCab('Oferta ativa · ' + esc(L.nome), s.id ? 'Editar script' : 'Novo script') + `<div class="sh-b">
+    <div class="fl"><label class="lbl" for="oa-st">Nome do script</label><input id="oa-st" value="${esc(s.tit)}" placeholder="Ex.: Primeira abordagem, Retorno, Disparo" autocomplete="off"></div>
+    <div class="fl"><label class="lbl" for="oa-sx">Texto<span class="hint">{nome} vira o primeiro nome do lead</span></label><textarea id="oa-sx" rows="10">${esc(s.txt)}</textarea></div><p class="vis-err" id="oa-err"></p></div>
+  <div class="sh-f">${s.id && L.scripts.length > 1 ? '<button class="link" data-act="oa-sc-apaga" style="margin-right:auto;color:var(--red)">Apagar</button>' : ''}<button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-sc-salva">Salvar</button></div>`, { kind: 'oferta' });
+}
+async function oaScriptSalva(apaga) {
+  const L = oa.listas.get(oa.sel); if (!L || !oa.ed) return;
+  const tit = (($('#oa-st') || {}).value || '').trim(), txt = (($('#oa-sx') || {}).value || '').replace(/\s+$/, '');
+  if (!apaga && !tit) return oaErr('Dê um nome ao script (ex.: Primeira abordagem).');
+  let scripts = L.scripts.map(x => Object.assign({}, x)), wa = L.wa;
+  if (apaga) { scripts = scripts.filter(x => x.id !== oa.ed.sid); if (wa === oa.ed.sid) wa = scripts[0] ? scripts[0].id : ''; }
+  else if (oa.ed.sid) scripts = scripts.map(x => x.id === oa.ed.sid ? Object.assign(x, { tit, txt }) : x);
+  else { const id = newId('s'); scripts.push({ id, tit, txt }); if (!wa) wa = id; }
+  try { await oaSalvaLista(Object.assign({}, L, { scripts, wa })); } catch (e) { return oaErr('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+  closeSheet(); toast(apaga ? 'Script apagado.' : 'Script salvo.');
+}
+function oaLeadForm(id) {
+  const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma oferta primeiro.'); return; }
+  const l = id ? oa.leads.get(id) : null; oa.ed = { lead: id || '' };
+  const hist = l ? l.ct.slice().reverse().map(x => `<div><i class="${AG_COR[x.por] || ''}"></i><b>${x.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(x.em)} · ${esc(oaNome(x.por))}</div>`).join('') : '';
+  const outros = l ? [l.res === 'sem' ? `<div><i></i>Marcado sem sucesso · ${oaQuando(l.resEm)} · ${esc(oaNome(l.resPor))}</div>` : '', l.st === 'base' ? `<div><i class="${AG_COR[l.baseDe] || ''}"></i>Foi para a base de ${esc(oaNome(l.baseDe))} · ${oaQuando(l.baseEm)}</div>` : ''].join('') : '';
+  openSheet(oaCab('Oferta ativa · ' + esc(L.nome), l ? 'Lead' : 'Novo lead') + `<div class="sh-b">
+    <div class="fl"><label class="lbl" for="oa-nn">Nome</label><input id="oa-nn" value="${esc(l ? l.nome : '')}" autocomplete="off"></div>
+    <div class="fl"><label class="lbl" for="oa-nf">Telefone</label><input id="oa-nf" inputmode="tel" value="${esc(l ? fmtFone(l.fone) : '')}" placeholder="(41) 99999-9999" autocomplete="off"></div>
+    ${l ? `<div><span class="lbl">Contatos</span><div class="oa-hist">${hist + outros || '<div class="muted">Ninguém entrou em contato ainda.</div>'}</div></div>` : ''}<p class="vis-err" id="oa-err"></p></div>
+  <div class="sh-f">${l && MASTER ? '<button class="link" data-act="oa-lead-apaga" style="margin-right:auto;color:var(--red)">Apagar lead</button>' : ''}<button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-lead-salva">${l ? 'Salvar' : 'Cadastrar lead'}</button></div>`, { kind: 'oferta' });
+  if (!l) setTimeout(() => { const x = $('#oa-nn'); if (x) x.focus(); }, 40);
+}
+const oaFone = s => { let d = digits(s).replace(/^0+/, '').replace(/^55(?=\d{10,11}$)/, ''); if (d.length === 8 || d.length === 9) d = '41' + d; return d; }; // sem DDD = 41
+async function oaLeadSalva() {
+  const L = oa.listas.get(oa.sel); if (!L || !oa.ed) return;
+  const nome = (($('#oa-nn') || {}).value || '').trim(), fone = oaFone(($('#oa-nf') || {}).value);
+  if (fone.length < 10) return oaErr('Coloque o telefone com DDD.');
+  const k = chaveFone(fone), dup = oaLeadsDa(L.id).find(x => x.id !== oa.ed.lead && chaveFone(x.fone) === k);
+  if (dup) return oaErr(`Esse telefone já está na lista${dup.nome ? ': ' + nomeProprio(dup.nome) : ''}.`);
+  if (oa.ed.lead) { const ok = await oaMuda(oa.ed.lead, { nome, fone }); if (ok) { closeSheet(); toast('Lead salvo.'); } return; }
+  const l = oaLimpaLead({ id: newId('l'), o: L.id, nome, fone, criadoEm: nowLocal(), criadoPor: PERFIL_ID || 'matheus' });
+  try { oa.gw[l.id] = Date.now(); await oaCommit(OA_LD, [l]); } catch (e) { return oaErr('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+  oa.leads.set(l.id, l); oaGuarda(); closeSheet(); renderOferta(); toast('Lead cadastrado.');
+}
+// importar: cada linha com o nome e o telefone (colado do Excel, do WhatsApp ou de um .csv), em qualquer ordem
+function oaParse(txt, L) {
+  const ja = new Set(oaLeadsDa(L.id).map(l => chaveFone(l.fone))), vistos = new Set(), novos = [], rep = [], sem = [];
+  for (const raw of String(txt || '').split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const ms = line.match(/\+?\(?\d[\d\s().-]{6,}\d/g), tel = ms ? ms[ms.length - 1] : '', fone = oaFone(tel);
+    if (fone.length < 10) { if (!/^(nome|name|cliente|telefone)\b/i.test(line)) sem.push(line); continue; }
+    const nome = line.replace(tel, ' ').replace(/[;\t|]+/g, ' ').replace(/(^|\s),|,(\s|$)/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[-–:,]+|[-–:,]+$/g, '').trim();
+    const k = chaveFone(fone); if (ja.has(k) || vistos.has(k)) { rep.push(line); continue; }
+    vistos.add(k); novos.push({ nome, fone });
+  }
+  return { novos, rep, sem };
+}
+function oaImportaForm() {
+  const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma oferta primeiro.'); return; }
+  oa.imp = null;
+  openSheet(oaCab('Oferta ativa · ' + esc(L.nome), 'Importar lista') + `<div class="sh-b">
+    <p class="muted" style="font-size:14px">Cole uma pessoa por linha, com o nome e o telefone (do Excel: copie as duas colunas e cole aqui). Telefone repetido não entra duas vezes. Sem DDD vira 41.</p>
+    <div class="fl"><label class="lbl" for="oa-imp">Lista</label><textarea id="oa-imp" rows="10" placeholder="Maria Souza; (41) 99999-1111&#10;João Lima	41988882222"></textarea></div>
+    <div class="fl"><label class="lbl" for="oa-arq">Ou um arquivo .csv / .txt</label><input id="oa-arq" type="file" accept=".csv,.txt,text/csv,text/plain"></div>
+    <div id="oa-prev"></div><p class="vis-err" id="oa-err"></p></div>
+  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-imp-ok" id="oa-imp-ok" disabled>Importar</button></div>`, { kind: 'oferta' });
+}
+function oaImportaPrev() {
+  const L = oa.listas.get(oa.sel), el = $('#oa-prev'), b = $('#oa-imp-ok'); if (!L || !el) return;
+  oa.imp = oaParse(($('#oa-imp') || {}).value, L); const { novos, rep, sem } = oa.imp;
+  el.innerHTML = novos.length || rep.length || sem.length ? `<div class="oa-prev"><b>${novos.length.toLocaleString('pt-BR')}</b> ${plural(novos.length, 'lead novo', 'leads novos')}${rep.length ? ` · ${rep.length} já ${plural(rep.length, 'estava', 'estavam')} na lista ou ${plural(rep.length, 'repetido', 'repetidos')}` : ''}${sem.length ? ` · ${sem.length} ${plural(sem.length, 'linha', 'linhas')} sem telefone (não ${plural(sem.length, 'entra', 'entram')})` : ''}</div>` : '';
+  if (b) { b.disabled = !novos.length; b.textContent = novos.length ? `Importar ${novos.length.toLocaleString('pt-BR')} ${plural(novos.length, 'lead', 'leads')}` : 'Importar'; }
+}
+async function oaImportaOk() {
+  const L = oa.listas.get(oa.sel); if (!L || !oa.imp || !oa.imp.novos.length) return;
+  const b = $('#oa-imp-ok'); if (b) { b.disabled = true; b.textContent = 'Importando…'; }
+  const agora = nowLocal(), base = Date.now().toString(36);
+  const docs = oa.imp.novos.map((x, i) => oaLimpaLead({ id: 'l' + base + i.toString(36) + Math.random().toString(36).slice(2, 5), o: L.id, nome: x.nome, fone: x.fone, criadoEm: agora + ':' + String(i).padStart(5, '0'), criadoPor: PERFIL_ID || 'matheus' }));
+  try { docs.forEach(d => { oa.gw[d.id] = Date.now(); }); await oaCommit(OA_LD, docs); }
+  catch (e) { if (b) { b.disabled = false; b.textContent = 'Tentar de novo'; } return oaErr('Não consegui importar agora. Confira a internet e tente de novo (nada foi duplicado).'); }
+  docs.forEach(d => oa.leads.set(d.id, d)); oaGuarda(); const n = docs.length; oa.imp = null; oa.f = 'todos'; oa.vista = 'leads';
+  closeSheet(); renderOferta(); toast(`${n.toLocaleString('pt-BR')} ${plural(n, 'lead importado', 'leads importados')} em ${L.nome}.`);
+}
+function oaAcao(a, el) {
+  const v = el.dataset.v, id = el.dataset.id;
+  switch (a) {
+    case 'oa-sel': oa.sel = v; lsSet(OA_LS + '_sel', v); oa.n = 60; oa.conf = ''; renderOferta(); break;
+    case 'oa-vista': oa.vista = v; renderOferta(); break;
+    case 'oa-f': oa.f = v; oa.n = 60; oa.conf = ''; renderOferta(); break;
+    case 'oa-mais': oa.n += 100; oaRenderTab(); break;
+    case 'oa-nova': oaListaForm(); break;
+    case 'oa-renomeia': oaListaForm(oa.listas.get(oa.sel)); break;
+    case 'oa-lista-salva': oaListaSalva(); break;
+    case 'oa-apaga-lista': oaApagaListaForm(); break;
+    case 'oa-apaga-ok': { const L = oa.listas.get(oa.sel); if (L && MASTER) oaSalvaLista(Object.assign({}, L, { del: true })).then(() => { closeSheet(); toast('Oferta apagada.'); }, () => toast('Não consegui apagar agora. Tente de novo.')); break; }
+    case 'oa-wa': oaContato(id, 'wa'); break;
+    case 'oa-lig': if (TESTE) { /* base de teste: não liga */ } oaContato(id, 'lig'); break;
+    case 'oa-sem': { const l = oa.leads.get(id); if (l && l.st !== 'base') oaMuda(id, l.res === 'sem' ? { res: '', resEm: '', resPor: '' } : { res: 'sem', resEm: nowLocal(), resPor: PERFIL_ID || 'matheus' }); break; }
+    case 'oa-base': oa.conf = id; oaRenderTab(); break;
+    case 'oa-base-x': oa.conf = ''; oaRenderTab(); break;
+    case 'oa-base-ok': oaBase(id); break;
+    case 'oa-devolve': { const l = oa.leads.get(id); if (l && l.st === 'base' && (MASTER || l.baseDe === PERFIL_ID)) oaMuda(id, { st: '', baseDe: '', baseEm: '', cl: '' }).then(ok => { if (ok) toast('Voltou para a oferta ativa. O cliente continua na carteira de quem mandou: arquive lá se não for seguir.'); }); break; }
+    case 'oa-ficha': renderFicha(id); break;
+    case 'oa-ver': oaLeadForm(id); break;
+    case 'oa-lead': oaLeadForm(); break;
+    case 'oa-lead-salva': oaLeadSalva(); break;
+    case 'oa-lead-apaga': if (oa.ed && oa.ed.lead && MASTER) oaMuda(oa.ed.lead, { del: true }).then(ok => { if (ok) { closeSheet(); renderOferta(); toast('Lead apagado.'); } }); break;
+    case 'oa-importa': oaImportaForm(); break;
+    case 'oa-imp-ok': oaImportaOk(); break;
+    case 'oa-sc-edita': oaScriptForm(v); break;
+    case 'oa-sc-salva': oaScriptSalva(false); break;
+    case 'oa-sc-apaga': oaScriptSalva(true); break;
+    case 'oa-sc-wa': { const L = oa.listas.get(oa.sel); if (L) oaSalvaLista(Object.assign({}, L, { wa: v })).then(() => toast('Esse script vai pronto no WhatsApp.'), () => toast('Não consegui salvar agora. Tente de novo.')); break; }
+    case 'oa-sc-copia': { const L = oa.listas.get(oa.sel), s = L && L.scripts.find(x => x.id === v); if (s) copiarTexto(s.txt).then(() => toast('Script copiado.'), () => window.prompt('Copie o script:', s.txt)); break; }
+  }
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'oa-q') { oa.q = e.target.value; oa.n = 60; oaRenderTab(); }
+  else if (e.target.id === 'oa-imp') oaImportaPrev();
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'oa-arq' || !e.target.files || !e.target.files[0]) return;
+  const r = new FileReader(); r.onload = () => { const t = $('#oa-imp'); if (t) { t.value = String(r.result || ''); oaImportaPrev(); } }; r.readAsText(e.target.files[0]);
+});
+
 // ── TOAST ──
 let toastT;
 function toast(msg, action) {
@@ -5673,6 +6059,7 @@ document.addEventListener('click', e => {
   if (a.startsWith('pm-')) { if (par) parAcao(a, el); return; }
   if (a.startsWith('nk-')) { nkAcao(a, el); return; }
   if (a.startsWith('ag-')) { agAcao(a, el); return; }
+  if (a.startsWith('oa-')) { oaAcao(a, el); return; }
   if (a.startsWith('vz-')) { if (MASTER) vzAcao(a, el); return; }
   switch (a) {
     case 'p-novo': editaParecer(limpaParecer({})); break;
@@ -5682,7 +6069,9 @@ document.addEventListener('click', e => {
     case 'novo': openForm(); break;
     case 'menu': menu.classList.toggle('hidden'); break;
     case 'recarregar': menu.classList.add('hidden'); loaded = false; updateSync(); refresh(false, true); break;
-    case 'sair': try { localStorage.removeItem(LS_AUTH); } catch (er) {} location.reload(); break;
+    case 'sair': try { localStorage.removeItem(LS_AUTH); localStorage.removeItem(LS_MASTER); } catch (er) {} location.reload(); break;
+    // 02/12: master abre outro perfil (Felipe, Gabriel ou Matheus) sem senha; a página recarrega com a carteira daquele perfil
+    case 'perfil': if (MASTER_ORIGEM && PERFIS[v] && v !== PERFIL_ID) { lsSet(LS_AUTH, { p: v, h: PERFIS[v].hash.slice(0, 12) }); location.reload(); } break;
     case 'alimentar': ui.c.f = 'alimentar'; go('clientes'); renderClientes(); break;
     case 'ficha': if (ui.sheet && ui.sheet.kind === 'form') closeSheet(); renderFicha(id); break;
     // do "Para quem enviar" (aba Imóveis): abre a ficha já nos imóveis novos dele
@@ -5838,7 +6227,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02c';
+const VERSAO = '2026-12-02d';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
@@ -5885,7 +6274,11 @@ $('#lg-form').addEventListener('submit', async e => {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('carteira-nickel:' + $('#lg-pass').value));
   const ok = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === PERFIS[id].hash;
   // o perfil decide a coleção e o estoque logo na carga da página: entra recarregando
-  if (ok) { lsSet(LS_AUTH, { p: id, h: PERFIS[id].hash.slice(0, 12) }); lsSet('carteira_ultimo_login', id); location.reload(); }
+  if (ok) {
+    lsSet(LS_AUTH, { p: id, h: PERFIS[id].hash.slice(0, 12) }); lsSet('carteira_ultimo_login', id);
+    if (PERFIS[id].master) lsSet(LS_MASTER, { p: id, h: PERFIS[id].hash.slice(0, 12) }); else { try { localStorage.removeItem(LS_MASTER); } catch (er) {} }
+    location.reload();
+  }
   else { $('#lg-err').textContent = 'Senha incorreta.'; $('#lg-pass').select(); }
 });
 renderLgNomes();
@@ -5894,6 +6287,11 @@ if (TESTE) $('#teste-bar').classList.remove('hidden');
 document.documentElement.classList.toggle('perfil-corretor', !MASTER);
 if (!MASTER) document.querySelectorAll('.vztop, .vzfab, #v-voz > *, #vz-ov > *').forEach(x => x.remove()); // sem o botão de voz no login do Felipe
 $('.top .avatar').textContent = PERFIL.nome.charAt(0);
+// troca de perfil (só para quem entrou como master): os perfis no menu e, vendo outro perfil, a faixa para voltar ao seu
+if (MASTER_ORIGEM) {
+  $('#menu-perfis').innerHTML = `<div class="menu-lbl">Abrir o perfil</div>` + LG_ORDEM.filter(k => PERFIS[k]).map(k => `<button data-act="perfil" data-v="${k}" class="mperfil${k === PERFIL_ID ? ' on' : ''}"><i class="${AG_COR[k] || ''}"></i>${esc(PERFIS[k].nome)}${k === PERFIL_ID ? '<small>aberto</small>' : ''}</button>`).join('');
+  if (PERFIL_ID && PERFIL_ID !== MASTER_ORIGEM) { const b = $('#perfil-bar'); b.innerHTML = `Vendo o perfil de <b>${esc(PERFIS[PERFIL_ID].nome)}</b><button data-act="perfil" data-v="${MASTER_ORIGEM}">Voltar para ${esc(firstName(PERFIS[MASTER_ORIGEM].nome))}</button>`; b.classList.remove('hidden'); }
+}
 if (PERFIL_ID) startApp();
 else { $('#login').classList.remove('hidden'); if (lgId) setTimeout(() => $('#lg-pass').focus(), 50); }
 </script>
