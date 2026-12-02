@@ -1241,8 +1241,8 @@ function cabecalho(t, sub) {
 
 // ── FICHA DO CORRETOR (tela de jogador do FM) ──
 function renderFicha(c) {
-  const ida = idade(c.nascimento), N = notasDe(c);
-  const facts = [ida !== null ? ['Idade', ida + ' anos'] : null, c.desde ? ['Na VIP desde', fmtMes(c.desde)] : null, ['Início com você', fmtDate(inicioDe(c))]].filter(Boolean);
+  const N = notasDe(c);
+  const facts = [c.desde ? ['Na VIP desde', fmtMes(c.desde)] : null, ['Início com você', fmtDate(inicioDe(c))]].filter(Boolean);
   const abas = [['geral', 'Visão geral'], ['dev', 'Evolução'], ['prod', 'Produção']];
   $('#main').innerHTML = `
     <button class="back" data-act="voltar">← Plantel</button>
@@ -1747,10 +1747,8 @@ function sheetPerfil(id) {
       <button class="link" data-act="foto-rm" id="f-foto-rm">Remover foto</button></div></div>
     <div class="fl"><label class="lbl" for="f-nome">Nome</label><input id="f-nome" value="${esc(c.nome)}" placeholder="Nome e sobrenome" autocomplete="off"><div class="err" id="e-nome"></div></div>
     <div class="fl"><label class="lbl" for="f-inicio">Início do acompanhamento<span class="hint">o dia em que começou com você: daqui contam o 1º, 2º e 3º mês</span></label><input id="f-inicio" type="date" value="${esc(c.inicio || hoje())}"></div>
-    <div class="row2">
-      <div class="fl"><label class="lbl" for="f-nasc">Nascimento</label><input id="f-nasc" type="date" value="${esc(c.nascimento)}"></div>
-      <div class="fl"><label class="lbl" for="f-desde">Na VIP desde</label><input id="f-desde" type="date" value="${esc(c.desde)}"></div>
-    </div>
+    <!-- 02/12 (pedido dele): sem o campo Nascimento ("não precisa"); o que já estava gravado fica guardado, só não aparece -->
+    <div class="fl"><label class="lbl" for="f-desde">Na VIP desde</label><input id="f-desde" type="date" value="${esc(c.desde)}"></div>
     <div id="f-del"></div>
   </div>
   <div class="sh-f">${id ? '<button class="danger l" data-act="del-ask">Tirar do elenco</button>' : ''}<button class="btn-ghost" data-act="fechar">Cancelar</button><button class="btn-or" data-act="save-perfil">Salvar</button></div>`, 'perfil');
@@ -1795,7 +1793,7 @@ function savePerfil() {
   if (!nome) { $('#e-nome').textContent = 'Coloque o nome.'; $('#f-nome').focus(); return; }
   const base = form.id ? byId(form.id) : { id: newId('k') };
   const c = saveCorretor(Object.assign({}, base, {
-    nome, inicio: $('#f-inicio').value || hoje(), nascimento: $('#f-nasc').value, desde: $('#f-desde').value, foto: form.foto
+    nome, inicio: $('#f-inicio').value || hoje(), nascimento: base.nascimento || '', desde: $('#f-desde').value, foto: form.foto
   }));
   const novo = !form.id;
   closeSheet();
@@ -2151,7 +2149,7 @@ document.addEventListener('click', e => {
 // ── VERSÃO ──
 // O GitHub Pages deixa o navegador guardar a página por 10 minutos. Ao abrir, confere se
 // já existe versão nova e, se existir, abre por um endereço novo (que não está guardado).
-const VERSAO = '2026-11-12a';
+const VERSAO = '2026-12-02a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
