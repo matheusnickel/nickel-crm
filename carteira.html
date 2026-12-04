@@ -752,7 +752,7 @@ button.pcs:hover{border-color:var(--tq)}
 .ag-dia .pts i{width:6px;height:6px;border-radius:50%}
 .ag-m{background:var(--agm)}.ag-g{background:var(--agg)}.ag-f{background:var(--agf)}
 /* OFERTA ATIVA (02/12) */
-.oa-listas{margin-top:18px}.chip.oa-nova{border-style:dashed}
+.oa-listas{margin-top:18px}.chip.oa-nova{border-style:dashed}.chip .oa-ddd{font-size:11px;opacity:.6;margin-left:6px;font-weight:400}
 .oa-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .oa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.oa-tools .ta{flex:1;min-width:200px}
 .oa-tab{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -5901,7 +5901,7 @@ const OA_ICL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function oaLimpaLista(o) {
   o = o || {};
   return { id: String(o.id || ''), nome: String(o.nome || ''), scripts: (Array.isArray(o.scripts) ? o.scripts : []).filter(s => s && s.id).map(s => ({ id: String(s.id), tit: String(s.tit || ''), txt: String(s.txt || '') })),
-    wa: String(o.wa || ''), del: !!o.del, criadoEm: String(o.criadoEm || ''), criadoPor: String(o.criadoPor || '') };
+    wa: String(o.wa || ''), ddd: digits(o.ddd).slice(0, 2), del: !!o.del, criadoEm: String(o.criadoEm || ''), criadoPor: String(o.criadoPor || '') };
 }
 function oaLimpaLead(o) {
   o = o || {};
@@ -6029,11 +6029,13 @@ function renderOferta() {
   const ls = [...oa.listas.values()].sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || a.nome.localeCompare(b.nome));
   if (!oa.listas.has(oa.sel)) oa.sel = ls[0] ? ls[0].id : '';
   $('#oa-sync').textContent = oa.erro ? 'Sem conexão agora · mostrando o que já estava salvo' : '';
-  el.innerHTML = ls.map(x => `<button class="chip${x.id === oa.sel ? ' on' : ''}" data-act="oa-sel" data-v="${esc(x.id)}">${esc(x.nome)}<span class="n">${oaLeadsDa(x.id).filter(oaFiltro.novo).length}</span></button>`).join('')
-    + `<button class="chip oa-nova" data-act="oa-nova">+ Nova oferta</button>`;
+  // 04/12 (pedido dele): a oferta ativa é separada por CIDADE (Curitiba 41, Ponta Grossa 42, Maringá 44…), não mais por produto;
+  // cada cidade é uma "lista" com o DDD dela, e todas usam o script da Bicalho (cidade nova já nasce com ele)
+  el.innerHTML = ls.map(x => `<button class="chip${x.id === oa.sel ? ' on' : ''}" data-act="oa-sel" data-v="${esc(x.id)}">${esc(x.nome)}${x.ddd ? `<small class="oa-ddd">DDD ${esc(x.ddd)}</small>` : ''}<span class="n">${oaLeadsDa(x.id).filter(oaFiltro.novo).length}</span></button>`).join('')
+    + `<button class="chip oa-nova" data-act="oa-nova">+ Nova cidade</button>`;
   const L = oa.listas.get(oa.sel), c = $('#oa-corpo');
   if (!L) {
-    c.innerHTML = oa.lendo && !oa.vez ? '<p class="muted" style="margin-top:18px">Carregando…</p>' : `<div class="empty" style="margin-top:18px"><h3>Nenhuma oferta ainda</h3><p>Crie uma oferta (ex.: Bicalho, Retrofit), cadastre a lista de leads e escreva os scripts. A equipe toda vê e mexe junto.</p><button class="btn-or" data-act="oa-nova">+ Nova oferta</button></div>`;
+    c.innerHTML = oa.lendo && !oa.vez ? '<p class="muted" style="margin-top:18px">Carregando…</p>' : `<div class="empty" style="margin-top:18px"><h3>Nenhuma cidade ainda</h3><p>Crie uma cidade (ex.: Maringá, DDD 44) e importe a lista de leads. A equipe toda vê e mexe junto.</p><button class="btn-or" data-act="oa-nova">+ Nova cidade</button></div>`;
     return;
   }
   const todos = oaLeadsDa(L.id);
@@ -6081,29 +6083,36 @@ function oaScriptsHtml(L) {
   return `<p class="pintro">O script marcado vai pronto no WhatsApp quando alguém toca no telefone ou em WhatsApp na lista de leads. Escreva {nome} para o primeiro nome do lead ou {nomecompleto} para o nome inteiro.</p>
   <div class="oa-scripts">${L.scripts.map(s => `<div class="oa-sc"><h3>${esc(s.tit || 'Sem nome')}${pad(s) ? '<span class="oa-pad">VAI NO WHATSAPP</span>' : ''}</h3><div class="tx${s.txt.trim() ? '' : ' vz'}">${esc(s.txt.trim() || 'Ainda sem texto. Toque em Editar para escrever.')}</div>
     <div class="acts">${s.txt.trim() ? `<button class="oa-b" data-act="oa-sc-copia" data-v="${esc(s.id)}">Copiar</button>` : ''}<button class="oa-b" data-act="oa-sc-edita" data-v="${esc(s.id)}">Editar</button>${pad(s) ? '' : `<button class="oa-b wa" data-act="oa-sc-wa" data-v="${esc(s.id)}">${WA_ICON}Usar no WhatsApp</button>`}</div></div>`).join('')}</div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button class="btn-or sm" data-act="oa-sc-edita" data-v="">+ Script</button><button class="btn-ghost" data-act="oa-renomeia">Renomear oferta</button>${MASTER ? '<button class="link" data-act="oa-apaga-lista" style="color:var(--red)">Apagar oferta</button>' : ''}</div>`;
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button class="btn-or sm" data-act="oa-sc-edita" data-v="">+ Script</button><button class="btn-ghost" data-act="oa-renomeia">Editar cidade</button>${MASTER ? '<button class="link" data-act="oa-apaga-lista" style="color:var(--red)">Apagar cidade</button>' : ''}</div>`;
 }
 // ── folhas: oferta, script, lead, importar ──
 const oaCab = (kick, tit) => `<div class="sh-h"><div style="min-width:0"><div class="kick">${kick}</div><h2>${tit}</h2></div><button class="x" data-act="close" aria-label="Fechar">×</button></div>`;
 const oaErr = m => { const x = $('#oa-err'); if (x) x.textContent = m; else toast(m); };
 function oaListaForm(L) {
   oa.ed = { lista: L ? L.id : '' };
-  openSheet(oaCab('Oferta ativa', L ? 'Renomear oferta' : 'Nova oferta') + `<div class="sh-b"><div class="fl"><label class="lbl" for="oa-ln">Nome da oferta</label><input id="oa-ln" value="${esc(L ? L.nome : '')}" placeholder="Ex.: Bicalho, Retrofit" autocomplete="off"></div><p class="vis-err" id="oa-err"></p></div>
-  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-lista-salva">${L ? 'Salvar' : 'Criar oferta'}</button></div>`, { kind: 'oferta' });
+  openSheet(oaCab('Oferta ativa', L ? 'Editar cidade' : 'Nova cidade') + `<div class="sh-b"><div class="fl"><label class="lbl" for="oa-ln">Cidade</label><input id="oa-ln" value="${esc(L ? L.nome : '')}" placeholder="Ex.: Maringá" autocomplete="off"></div>
+    <div class="fl"><label class="lbl" for="oa-ld">DDD</label><input id="oa-ld" value="${esc(L ? L.ddd : '')}" placeholder="Ex.: 44" inputmode="numeric" maxlength="2" autocomplete="off" style="max-width:120px"></div>
+    ${L ? '' : '<p class="muted" style="font-size:14px">A cidade já começa com o script da Bicalho. Depois é só importar a lista de leads.</p>'}<p class="vis-err" id="oa-err"></p></div>
+  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-lista-salva">${L ? 'Salvar' : 'Criar cidade'}</button></div>`, { kind: 'oferta' });
   setTimeout(() => { const x = $('#oa-ln'); if (x) x.focus(); }, 40);
 }
 async function oaListaSalva() {
-  const nome = ($('#oa-ln') || {}).value.trim(); if (!nome) return oaErr('Escreva o nome da oferta.');
-  const antes = oa.ed && oa.ed.lista ? oa.listas.get(oa.ed.lista) : null, sid = newId('s');
-  const L = antes ? Object.assign({}, antes, { nome }) : oaLimpaLista({ id: newId('o'), nome, scripts: [{ id: sid, tit: 'Primeira abordagem', txt: '' }], wa: sid, criadoEm: nowLocal(), criadoPor: PERFIL_ID || 'matheus' });
+  const nome = ($('#oa-ln') || {}).value.trim(); if (!nome) return oaErr('Escreva o nome da cidade.');
+  const ddd = digits(($('#oa-ld') || {}).value); if (ddd && !/^[1-9]\d$/.test(ddd)) return oaErr('O DDD tem 2 números (ex.: 44).');
+  const antes = oa.ed && oa.ed.lista ? oa.listas.get(oa.ed.lista) : null;
+  // cidade nova nasce com os scripts da cidade aberta (todas usam o da Bicalho); sem nenhuma, um script vazio
+  const base = oa.listas.get(oa.sel) || [...oa.listas.values()].find(x => x.scripts.some(s => s.txt.trim()));
+  const scripts = base ? base.scripts.map(s => ({ id: newId('s'), tit: s.tit, txt: s.txt })) : [{ id: newId('s'), tit: 'Primeira abordagem', txt: '' }];
+  const wa = base ? scripts[Math.max(0, base.scripts.findIndex(s => s.id === base.wa))].id : scripts[0].id;
+  const L = antes ? Object.assign({}, antes, { nome, ddd }) : oaLimpaLista({ id: newId('o'), nome, ddd, scripts, wa, criadoEm: nowLocal(), criadoPor: PERFIL_ID || 'matheus' });
   try { await oaSalvaLista(L); } catch (e) { return oaErr('Não consegui salvar agora. Confira a internet e tente de novo.'); }
   if (!antes) { oa.sel = L.id; lsSet(OA_LS + '_sel', L.id); oa.vista = 'leads'; oa.f = 'novo'; }
-  closeSheet(); renderOferta(); toast(antes ? 'Oferta renomeada.' : `Oferta “${nome}” criada. Agora importe a lista de leads e escreva os scripts.`);
+  closeSheet(); renderOferta(); toast(antes ? 'Cidade salva.' : `Cidade “${nome}” criada, com o script da Bicalho. Agora importe a lista de leads.`);
 }
 function oaApagaListaForm() {
   const L = oa.listas.get(oa.sel); if (!L || !MASTER) return; const n = oaLeadsDa(L.id).length;
-  openSheet(oaCab('Oferta ativa', 'Apagar oferta') + `<div class="sh-b"><p>Apagar a oferta <b>${esc(L.nome)}</b>${n ? ` e os ${n.toLocaleString('pt-BR')} leads dela` : ''}? Ela some para a equipe toda. Os clientes que já foram para a base de alguém continuam na carteira.</p></div>
-  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-apaga-ok" style="background:var(--red)">Apagar oferta</button></div>`, { kind: 'oferta' });
+  openSheet(oaCab('Oferta ativa', 'Apagar cidade') + `<div class="sh-b"><p>Apagar a cidade <b>${esc(L.nome)}</b>${n ? ` e os ${n.toLocaleString('pt-BR')} leads dela` : ''}? Ela some para a equipe toda. Os clientes que já foram para a base de alguém continuam na carteira.</p></div>
+  <div class="sh-f"><button class="btn-ghost" data-act="close">Cancelar</button><button class="btn-or" data-act="oa-apaga-ok" style="background:var(--red)">Apagar cidade</button></div>`, { kind: 'oferta' });
 }
 function oaScriptForm(sid) {
   const L = oa.listas.get(oa.sel); if (!L) return;
@@ -6126,7 +6135,7 @@ async function oaScriptSalva(apaga) {
   closeSheet(); toast(apaga ? 'Script apagado.' : 'Script salvo.');
 }
 function oaLeadForm(id) {
-  const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma oferta primeiro.'); return; }
+  const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma cidade primeiro.'); return; }
   const l = id ? oa.leads.get(id) : null; oa.ed = { lead: id || '' };
   const hist = l ? l.ct.slice().reverse().map(x => `<div><i class="${AG_COR[x.por] || ''}"></i><b>${x.t === 'lig' ? 'Ligação' : 'WhatsApp'}</b> · ${oaQuando(x.em)} · ${esc(oaNome(x.por))}${x.n && l.fones.length > 1 ? ' · ' + esc(oaFmt(x.n)) : ''}</div>`).join('') : '';
   const outros = ''; // 02/12: sem resultado (sem sucesso / base) na oferta ativa
@@ -6211,7 +6220,7 @@ function oaParse(txt, L) {
   return { novos, rep, sem };
 }
 function oaImportaForm() {
-  const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma oferta primeiro.'); return; }
+  const L = oa.listas.get(oa.sel); if (!L) { toast('Crie uma cidade primeiro.'); return; }
   oa.imp = null;
   openSheet(oaCab('Oferta ativa · ' + esc(L.nome), 'Importar lista') + `<div class="sh-b">
     <p class="muted" style="font-size:14px">Cole uma pessoa por linha, com o nome e o telefone (do Excel: copie as duas colunas e cole aqui). Quem tem mais de um número fica num card só: pode pôr os números na mesma linha ou um embaixo do outro, logo abaixo do nome. Telefone repetido não entra duas vezes. Sem DDD vira 41. De fora do Brasil: com + e o código do país (ex.: +1 305 555 1234).</p>
@@ -6249,7 +6258,7 @@ function oaAcao(a, el) {
     case 'oa-renomeia': oaListaForm(oa.listas.get(oa.sel)); break;
     case 'oa-lista-salva': oaListaSalva(); break;
     case 'oa-apaga-lista': oaApagaListaForm(); break;
-    case 'oa-apaga-ok': { const L = oa.listas.get(oa.sel); if (L && MASTER) oaSalvaLista(Object.assign({}, L, { del: true })).then(() => { closeSheet(); toast('Oferta apagada.'); }, () => toast('Não consegui apagar agora. Tente de novo.')); break; }
+    case 'oa-apaga-ok': { const L = oa.listas.get(oa.sel); if (L && MASTER) oaSalvaLista(Object.assign({}, L, { del: true })).then(() => { closeSheet(); toast('Cidade apagada.'); }, () => toast('Não consegui apagar agora. Tente de novo.')); break; }
     // 02/12 (pedido dele): além de abrir o WhatsApp com o texto na caixa, a mensagem já fica copiada (se o app não preencher, é só colar)
     case 'oa-wa': { const l = oa.leads.get(id), m = l && oaMsg(l); if (m) copiarTexto(m).then(() => toast('Mensagem pronta no WhatsApp e copiada: se não aparecer, é só colar.'), () => {}); oaContato(id, 'wa', el.dataset.n); break; }
     case 'oa-lig': oaContato(id, 'lig', el.dataset.n); break;
@@ -6470,7 +6479,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-04a';
+const VERSAO = '2026-12-04b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
