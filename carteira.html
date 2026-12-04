@@ -1537,6 +1537,7 @@ const ESTOQUES_TODOS = [
   { id: 'sym', nome: 'SYM', arq: 'dados/sym.json', det: 'dados/sym/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
   // desde 04/12. Connectare Imóveis (connectareimoveis.com.br, ImobiBrasil): tudo à venda em Curitiba; rua, número e COMPLEMENTO
   // (pedido dele: "complemento é muito importante dessa imob")
+  // 04/12: Corretare e Connectare SÓ COM COMPLEMENTO (número da unidade), filtro nos robôs (scripts/so-complemento.mjs)
   { id: 'connectare', nome: 'Connectare', arq: 'dados/connectare.json', det: 'dados/connectare/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
 ];
 // cada login vê só as imobiliárias dele (Felipe: só a J8)
@@ -1781,7 +1782,9 @@ async function loadEstoques() {
   if (ui.sheet && ui.sheet.kind === 'parecer') renderParComps();
 }
 // "na J8, na A. Gonçalves e na SIS3" (os textos acompanham a lista de imobiliárias)
-const naTodas = () => { const n = ESTOQUES.map(e => 'na ' + e.nome); return n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]; };
+// 04/12: imobiliária que ficou sem nenhum imóvel (a Corretare, que só entra com complemento e o site dela não mostra) some dos botões
+const ESTVIS = () => ESTOQUES.filter(e => !(estoque[e.id] && estoque[e.id].total === 0));
+const naTodas = () => { const n = ESTVIS().map(e => 'na ' + e.nome); return n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]; };
 // de qual imobiliária mostrar na ficha: 'todas', 'j8', 'gon' ou 'sis3' (fica salvo neste aparelho)
 const fonteAtual = () => ui.fonte === 'todas' || ui.fonte === 'novos' || EST[ui.fonte] ? ui.fonte : 'todas';
 // envios antigos da J8 guardam só o código; os da Gonçalves guardam "gon:código"
@@ -2498,7 +2501,7 @@ function j8Section(c) {
   // "Novos": os que entraram nos últimos 30 dias, servem para ele e ele ainda não recebeu (o botão só aparece quando há)
   const nov = novosPara(c);
   const fonte = fonteAtual() === 'novos' && !nov.length ? 'todas' : fonteAtual();
-  const chips = `<div class="chips sm fontes">${[['todas', 'Todas'], ...(nov.length ? [['novos', 'Novos']] : []), ...ESTOQUES.map(e => [e.id, e.nome])].map(([k, l]) => `<button class="chip${fonte === k ? ' on' : ''}${k === 'novos' ? ' nv' : ''}" data-act="fonte" data-v="${k}" data-id="${c.id}">${l}${carregados ? `<span class="n">${k === 'novos' ? nov.length : j8Match(c, k).total}</span>` : ''}</button>`).join('')}</div>`;
+  const chips = `<div class="chips sm fontes">${[['todas', 'Todas'], ...(nov.length ? [['novos', 'Novos']] : []), ...ESTVIS().map(e => [e.id, e.nome])].map(([k, l]) => `<button class="chip${fonte === k ? ' on' : ''}${k === 'novos' ? ' nv' : ''}" data-act="fonte" data-v="${k}" data-id="${c.id}">${l}${carregados ? `<span class="n">${k === 'novos' ? nov.length : j8Match(c, k).total}</span>` : ''}</button>`).join('')}</div>`;
   if (!carregados) return `<span class="lbl">Imóveis das imobiliárias</span>${chips}<p class="muted" style="font-size:14px">Carregando os estoques…</p>`;
   const falhou = (EST[fonte] ? [EST[fonte]] : ESTOQUES).filter(e => estoqueErr[e.id]).map(e => e.nome);
   const { todos, total } = fonte === 'novos' ? { todos: nov, total: nov.length } : j8Match(c, fonte);
@@ -2526,9 +2529,9 @@ function renderImoveis() {
   const f = filtroI(), chip = (act, k, l) => `<button class="chip${String(f[act.slice(2)]) === String(k) ? ' on' : ''}" data-act="${act}" data-v="${esc(k)}">${l}</button>`;
   const din = v => v ? 'R$ ' + v.toLocaleString('pt-BR') : '';
   $('#i-tit').textContent = naLocacao() ? 'Locação' : 'Imóveis';
-  $('#i-kick').textContent = naLocacao() ? 'Imóveis para alugar da J8' : listaPt(ESTOQUES.map(e => e.nome));
+  $('#i-kick').textContent = naLocacao() ? 'Imóveis para alugar da J8' : listaPt(ESTVIS().map(e => e.nome));
   if ($('#i-q').value !== f.q) $('#i-q').value = f.q;
-  $('#i-fil').innerHTML = `${naLocacao() ? '' : `<button class="inovos${f.novos ? ' on' : ''}" data-act="i-novos"><b>Entraram nos últimos ${NOVO_DIAS} dias</b><span id="i-novos-n"></span></button>`}${naLocacao() ? '' : `<div class="chips sm">${[['todas', 'Todas'], ...ESTOQUES.map(e => [e.id, e.nome])].map(([k, l]) => chip('i-fonte', k, l)).join('')}</div>`}
+  $('#i-fil').innerHTML = `${naLocacao() ? '' : `<button class="inovos${f.novos ? ' on' : ''}" data-act="i-novos"><b>Entraram nos últimos ${NOVO_DIAS} dias</b><span id="i-novos-n"></span></button>`}${naLocacao() ? '' : `<div class="chips sm">${[['todas', 'Todas'], ...ESTVIS().map(e => [e.id, e.nome])].map(([k, l]) => chip('i-fonte', k, l)).join('')}</div>`}
     <div class="chips sm">${['', ...TIPOS].map(t => chip('i-tipo', t, t || 'Todos os tipos')).join('')}</div>
     <div class="chips sm" id="i-ops">${[['ch', 'Churrasqueira no apto'], ...MOBILIAS].map(([k, l]) => `<button class="chip${f.op.includes(k) ? ' on' : ''}" data-act="i-op" data-v="${k}" aria-pressed="${f.op.includes(k)}">${l}</button>`).join('')}</div>
     <details class="imais"${f.mais ? ' open' : ''}><summary>Mais filtros${[f.bairro && bairrosI()[f.bairro] ? esc(bairrosI()[f.bairro].nome) : '', fMetr(f)].filter(Boolean).map(x => ` <span class="imais-on">· ${x}</span>`).join('')}</summary><div class="imais-b">
@@ -6488,7 +6491,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-04c';
+const VERSAO = '2026-12-04d';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });

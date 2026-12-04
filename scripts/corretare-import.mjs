@@ -5,8 +5,10 @@
 // só os /imovel/venda/ — os /imovel/lancamento/ ficam de fora (ele só trabalha com prontos). Mesma plataforma de fotos da
 // Arya (infocenterhost2) e a mesma ficha em tabela (td.tb-tit / td.tb-desc). Código = número interno do anúncio (o fim do
 // link canônico, também a pasta das fotos). Mostra a rua quase sempre sem número; sem complemento.
+// 04/12 (pedido dele): só entram os anúncios COM complemento (número da unidade, do site ou do cofre) — ver so-complemento.mjs.
 // Roda à mão: node scripts/corretare-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento } from './so-complemento.mjs';
 
 const SITE = 'https://www.corretare.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
@@ -106,9 +108,9 @@ function ficha(html, u) {
 
 await mkdir(DIR, { recursive: true });
 let anterior = 0;
-try { anterior = JSON.parse(await readFile(OUT, 'utf8')).total || 0; } catch {}
-const imoveis = [], semTipo = {}, vistos = new Set();
-let falhas = 0;
+try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
+const imoveis = [], semTipo = {}, vistos = new Set(), doCofre = cofre('corretare');
+let falhas = 0, lidos = 0, semComp = 0;
 const fila = urls.slice();
 async function trabalhador() {
   while (fila.length) {
@@ -118,6 +120,10 @@ async function trabalhador() {
       if (!i.c || vistos.has(i.c)) continue;
       vistos.add(i.c);
       if (!i.t) { semTipo[i.cat || '?'] = (semTipo[i.cat || '?'] || 0) + 1; continue; }
+      lidos++;
+      const k = doCofre(i.c), cp = String(i.cp || '').trim() || k.cp;
+      if (!temComplemento(cp)) { semComp++; continue; } // sem complemento: não entra
+      i.cp = detalhe.cp = cp; if (!i.bl && k.bl) i.bl = detalhe.bl = k.bl;
       await writeFile(new URL(i.c + '.json', DIR), JSON.stringify(detalhe));
       imoveis.push(i);
       if (imoveis.length % 100 === 0) console.log(`… ${imoveis.length} imóveis lidos`);
@@ -127,12 +133,12 @@ async function trabalhador() {
 }
 await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
 
-if (imoveis.length < Math.max(50, anterior * 0.8)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(50, anterior * 0.8)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'Corretare Imóveis (corretare.com.br, só prontos)', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
-console.log(`Estoque da Corretare: ${imoveis.length} imóveis prontos à venda (${urls.length} anúncios à venda no sitemap, ${falhas} falhas).`);
+await writeFile(OUT, JSON.stringify({ fonte: 'Corretare Imóveis (corretare.com.br, só prontos)', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
+console.log(`Estoque da Corretare: ${imoveis.length} imóveis COM complemento (${lidos} prontos à venda no site, ${semComp} sem complemento ficaram fora; ${urls.length} no sitemap, ${falhas} falhas).`);
 if (Object.keys(semTipo).length) console.log('Tipos fora da Carteira:', semTipo);
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
 console.log('Por tipo:', porTipo, '| com endereço', imoveis.filter(i => i.en).length, '| com área da conta', imoveis.filter(i => i.aq > 0).length);

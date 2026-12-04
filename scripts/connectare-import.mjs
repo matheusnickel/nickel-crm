@@ -8,8 +8,10 @@
 // (<img class="item-lista" ... alt="... - foto N">; as outras fotos da página são de imóveis relacionados).
 // Complemento: o campo "Complemento" como está no cadastro; sem ele, o que vem depois do número no endereço ("Rua X, 50, 17" → "17").
 // Código = o número do anúncio no link (/imovel/4056796/...); ref = o "Código" deles (6016626-15, Ap114, Ca012...).
+// 04/12 (pedido dele): só entram os anúncios COM complemento (número da unidade, do site ou do cofre) — ver so-complemento.mjs.
 // Roda à mão: node scripts/connectare-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento } from './so-complemento.mjs';
 
 const SITE = 'https://www.connectareimoveis.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)' } };
@@ -131,9 +133,9 @@ function ficha(bruto, u) {
 
 await mkdir(DIR, { recursive: true });
 let anterior = 0;
-try { anterior = JSON.parse(await readFile(OUT, 'utf8')).total || 0; } catch {}
-const imoveis = [], semTipo = {}, fora = {}, vistos = new Set();
-let falhas = 0;
+try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
+const imoveis = [], semTipo = {}, fora = {}, vistos = new Set(), doCofre = cofre('connectare'), semComp = [];
+let falhas = 0, lidos = 0;
 const fila = urls.slice();
 async function trabalhador() {
   while (fila.length) {
@@ -145,6 +147,10 @@ async function trabalhador() {
       if (!venda) { fora['não é venda'] = (fora['não é venda'] || 0) + 1; continue; }
       if (norm(cidade) !== 'curitiba') { fora[cidade || '?'] = (fora[cidade || '?'] || 0) + 1; continue; }
       if (!i.t) { semTipo[i.cat || '?'] = (semTipo[i.cat || '?'] || 0) + 1; continue; }
+      lidos++;
+      const k = doCofre(i.c), cp = String(i.cp || '').trim() || k.cp;
+      if (!temComplemento(cp)) { semComp.push(`${i.ref} ${i.t} (${cp || 'vazio'})`); continue; } // sem complemento: não entra
+      i.cp = detalhe.cp = cp; if (!i.bl && k.bl) i.bl = detalhe.bl = k.bl;
       await writeFile(new URL(i.c + '.json', DIR), JSON.stringify(detalhe));
       imoveis.push(i);
     } catch (e) { falhas++; }
@@ -153,12 +159,13 @@ async function trabalhador() {
 }
 await Promise.all([trabalhador(), trabalhador(), trabalhador()]);
 
-if (imoveis.length < Math.max(30, anterior * 0.8)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(30, anterior * 0.8)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'Connectare Imóveis (connectareimoveis.com.br, à venda em Curitiba)', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
-console.log(`Estoque da Connectare: ${imoveis.length} imóveis à venda em Curitiba (${urls.length} à venda no sitemap, ${falhas} falhas). Fora:`, fora);
+await writeFile(OUT, JSON.stringify({ fonte: 'Connectare Imóveis (connectareimoveis.com.br, à venda em Curitiba)', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
+console.log(`Estoque da Connectare: ${imoveis.length} imóveis COM complemento (${lidos} à venda em Curitiba no site; ${semComp.length} sem complemento ficaram fora; ${urls.length} no sitemap, ${falhas} falhas). Fora:`, fora);
+if (semComp.length) console.log('Sem complemento (fora):', semComp.join(' · '));
 if (Object.keys(semTipo).length) console.log('Tipos fora da Carteira:', semTipo);
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
 console.log('Por tipo:', porTipo);
