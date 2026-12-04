@@ -1433,8 +1433,8 @@ function updateSync() {
 // ── ESTADO DA TELA ──
 const ui = {
   tab: 'clientes',
-  i: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, ordem: 'maior', n: 20, mais: false, novos: false, op: [] }, // aba Imóveis (novos = só os que entraram nos últimos 30 dias)
-  l: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, ordem: 'maior', n: 20, mais: false, op: [] }, // aba Locação
+  i: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, amin: 0, amax: 0, ordem: 'maior', n: 20, mais: false, novos: false, op: [] }, // aba Imóveis (novos = só os que entraram nos últimos 30 dias)
+  l: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, amin: 0, amax: 0, ordem: 'maior', n: 20, mais: false, op: [] }, // aba Locação
   c: { q: '', f: 'ativos', modo: lsGet('carteira_modo', 'quadro') }, // modo: quadro de etapas ou lista (fica salvo neste aparelho)
   m: { p: 30, g: '', e: 'dia' }, // métricas: período em dias, família de imóvel ('' = todas) e envios por dia/semana/mês
   capaDe: null,      // imóvel ("j8:12345") com a grade de fotos aberta para escolher a capa do book
@@ -2531,9 +2531,10 @@ function renderImoveis() {
   $('#i-fil').innerHTML = `${naLocacao() ? '' : `<button class="inovos${f.novos ? ' on' : ''}" data-act="i-novos"><b>Entraram nos últimos ${NOVO_DIAS} dias</b><span id="i-novos-n"></span></button>`}${naLocacao() ? '' : `<div class="chips sm">${[['todas', 'Todas'], ...ESTOQUES.map(e => [e.id, e.nome])].map(([k, l]) => chip('i-fonte', k, l)).join('')}</div>`}
     <div class="chips sm">${['', ...TIPOS].map(t => chip('i-tipo', t, t || 'Todos os tipos')).join('')}</div>
     <div class="chips sm" id="i-ops">${[['ch', 'Churrasqueira no apto'], ...MOBILIAS].map(([k, l]) => `<button class="chip${f.op.includes(k) ? ' on' : ''}" data-act="i-op" data-v="${k}" aria-pressed="${f.op.includes(k)}">${l}</button>`).join('')}</div>
-    <details class="imais"${f.mais ? ' open' : ''}><summary>Mais filtros${f.bairro && bairrosI()[f.bairro] ? ` <span class="imais-on">· ${esc(bairrosI()[f.bairro].nome)}</span>` : ''}</summary><div class="imais-b">
+    <details class="imais"${f.mais ? ' open' : ''}><summary>Mais filtros${[f.bairro && bairrosI()[f.bairro] ? esc(bairrosI()[f.bairro].nome) : '', fMetr(f)].filter(Boolean).map(x => ` <span class="imais-on">· ${x}</span>`).join('')}</summary><div class="imais-b">
       <div><span class="lbl">Bairro</span><div class="ta"><input id="i-bairro" class="${f.bairro ? 'has-x' : ''}" value="${f.bairro && bairrosI()[f.bairro] ? esc(bairrosI()[f.bairro].nome) : ''}" placeholder="Digite o bairro e escolha na lista" autocomplete="off" aria-label="Bairro">${f.bairro ? '<button class="x" data-act="i-bairro-x" aria-label="Tirar o bairro">×</button>' : ''}<div class="dd hidden" id="i-bairro-dd"></div></div></div>
       <div><span class="lbl">Valor</span><div class="row-s" style="margin-top:0;flex-wrap:nowrap"><input id="i-vmin" inputmode="numeric" placeholder="De" value="${din(f.vmin)}" aria-label="Valor mínimo"><span class="muted">a</span><input id="i-vmax" inputmode="numeric" placeholder="Até" value="${din(f.vmax)}" aria-label="Valor máximo"></div></div>
+      <div><span class="lbl">Metragem (m²)</span><div class="row-s" style="margin-top:0;flex-wrap:nowrap"><input id="i-amin" inputmode="numeric" placeholder="De" value="${f.amin || ''}" aria-label="Metragem mínima"><span class="muted">a</span><input id="i-amax" inputmode="numeric" placeholder="Até" value="${f.amax || ''}" aria-label="Metragem máxima"><span class="muted">m²</span></div><small class="muted" style="display:block;font-size:12px;margin-top:6px">Privativa no apartamento, construída na casa, do terreno no terreno</small></div>
       <div><span class="lbl">Quartos (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4].map(n => chip('i-quartos', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
       <div><span class="lbl">Vagas (no mínimo)</span><div class="chips sm">${[0, 1, 2, 3, 4, 5, 6].map(n => chip('i-vagas', n, n ? n + '+' : 'Tanto faz')).join('')}</div></div>
       <div><span class="lbl">Ordenar</span><div class="chips sm">${I_ORDENS.map(([k, l]) => chip('i-ordem', k, l)).join('')}</div></div>
@@ -2574,6 +2575,7 @@ function iBairroMostra(act = -1) {
   dd.classList.toggle('hidden', !q);
 }
 function iBairroEscolhe(k) { const f = filtroI(); f.bairro = k; f.n = I_PASSO; f.mais = true; renderImoveis(); }
+const fMetr = f => f.amin && f.amax ? `${f.amin} a ${f.amax} m²` : f.amin ? `a partir de ${f.amin} m²` : f.amax ? `até ${f.amax} m²` : '';
 function imoveisFiltrados() {
   const f = filtroI(), palavras = norm(f.q).split(/\s+/).filter(Boolean);
   let l = (naLocacao() ? [LOCACAO.id] : f.fonte === 'todas' ? ESTOQUES.map(e => e.id) : [f.fonte]).flatMap(id => estoque[id] ? estoque[id].imoveis : []).filter(i => i.tc);
@@ -2585,6 +2587,8 @@ function imoveisFiltrados() {
   if (f.op.includes('ch')) l = l.filter(i => i.ch && ehApto(i));
   if (f.vmin) l = l.filter(i => i.p >= f.vmin);
   if (f.vmax) l = l.filter(i => i.p && i.p <= f.vmax);
+  // 04/12, pedido dele ("metragem entre 100 e 150"): pela área da conta (aq: privativa / construída / terreno), nunca a total
+  if (f.amin || f.amax) l = l.filter(i => i.aq > 0 && (!f.amin || i.aq >= f.amin) && (!f.amax || i.aq <= f.amax));
   if (palavras.length) l = l.filter(i => { const t = norm([i.b, bLabel(i.b), i.e, i.en, i.c, i.ti, i.rot, MASTER ? i.cp : '', MASTER ? i.bl : '',EST[i.src].parceiros ? i.ref : ''].join(' ')); return palavras.every(p => t.includes(p)); });
   const ordem = { maior: (a, b) => b.p - a.p, menor: (a, b) => (a.p || 9e15) - (b.p || 9e15), recentes: (a, b) => String(b.du).localeCompare(String(a.du)) }[f.ordem] || ((a, b) => b.p - a.p);
   const novos = naLocacao() ? [] : l.filter(ehNovo);
@@ -6436,6 +6440,11 @@ function bindBuscas() {
     if (e.target.id !== 'i-vmin' && e.target.id !== 'i-vmax') return;
     maskMoney(e.target); filtroI()[e.target.id.slice(2)] = parseMoney(e.target.value); filtroI().n = I_PASSO; renderImoveisLista();
   });
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'i-amin' && e.target.id !== 'i-amax') return;
+    const d = digits(e.target.value).slice(0, 6); if (e.target.value !== d) e.target.value = d;
+    filtroI()[e.target.id.slice(2)] = +d || 0; filtroI().n = I_PASSO; renderImoveisLista();
+  });
   // visita: a busca redesenha só os resultados (o campo continua com o foco); a data fica guardada no rascunho
   // standby: data e motivo digitados (triagem e ficha) ficam no rascunho
   document.addEventListener('input', e => {
@@ -6479,7 +6488,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-04b';
+const VERSAO = '2026-12-04c';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
