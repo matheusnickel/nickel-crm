@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const D = new URL('../dados/', import.meta.url);
-const ARQ = { j8: 'j8', j8loc: 'j8-locacao', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', connectare: 'connectare' };
+const ARQ = { j8: 'j8', j8loc: 'j8-locacao', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', connectare: 'connectare', apolar: 'apolar' };
 const COFRE = new URL('complementos.json', D);
 const temNum = en => /,\s*\S+$/.test(String(en || ''));
 const t = s => String(s || '').trim();

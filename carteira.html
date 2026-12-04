@@ -1538,7 +1538,10 @@ const ESTOQUES_TODOS = [
   // desde 04/12. Connectare Imóveis (connectareimoveis.com.br, ImobiBrasil): tudo à venda em Curitiba; rua, número e COMPLEMENTO
   // (pedido dele: "complemento é muito importante dessa imob")
   // 04/12: Corretare e Connectare SÓ COM COMPLEMENTO (número da unidade), filtro nos robôs (scripts/so-complemento.mjs)
-  { id: 'connectare', nome: 'Connectare', arq: 'dados/connectare.json', det: 'dados/connectare/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
+  { id: 'connectare', nome: 'Connectare', arq: 'dados/connectare.json', det: 'dados/connectare/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
+  // desde 04/12. Apolar Imóveis (apolar.com.br): residenciais à venda em Curitiba, SÓ OS COM COMPLEMENTO (pedido dele; os sem número da
+  // unidade ficam fora, também nas atualizações); rua, número e complemento
+  { id: 'apolar', nome: 'Apolar', arq: 'dados/apolar.json', det: 'dados/apolar/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
 ];
 // cada login vê só as imobiliárias dele (Felipe: só a J8)
 const ESTOQUES = ESTOQUES_TODOS.filter(e => !PERFIL.estoques || PERFIL.estoques.includes(e.id));
@@ -1852,8 +1855,10 @@ function j8Detalhe(k) {
   if (!j8Det.has(k)) j8Det.set(k, fetch(`${e.det}${c}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { prepara(e, d); j8Det.set(k, d); return d; }, er => { j8Det.delete(k); throw er; }));
   return Promise.resolve(j8Det.get(k));
 }
+// endereço da foto para o images.weserv.nl: sem o https:// (como sempre foi); a Apolar (cachefotos.apolar.net) só abre com o https:// junto
+const semHttp = u => /^https:\/\/cachefotos\.apolar\.net\//i.test(u) ? u : String(u).replace(/^https?:\/\//, '');
 // miniatura nítida e leve para o card (a do anúncio tem só 96 px)
-const miniatura = f => /^data:/.test(f || '') ? f : 'https://images.weserv.nl/?url=' + encodeURIComponent(f.replace(/_p(\.\w+)$/, '$1').replace(/^https?:\/\//, '')) + '&w=320&h=320&fit=cover&q=80';
+const miniatura = f => /^data:/.test(f || '') ? f : 'https://images.weserv.nl/?url=' + encodeURIComponent(semHttp(f.replace(/_p(\.\w+)$/, '$1'))) + '&w=320&h=320&fit=cover&q=80';
 // baixa as fotos 6 por vez (anúncio pode ter 30, 60, 90 fotos); devolve no formato do Promise.allSettled, na ordem do anúncio
 async function emLotes(lista, fn, n = 6) {
   const out = new Array(lista.length); let k = 0;
@@ -1892,7 +1897,7 @@ function carregaJsPDF() {
 }
 // PDF de fotos no padrão do Matheus ("Casa Portão - Mateus Nickel.pdf"): uma foto por página, fundo branco,
 // página 920×660 pt (em pé, 660×920, quando a foto é vertical), foto inteira centralizada e rodapé com nome e Instagram.
-const fotoPDF = u => 'https://images.weserv.nl/?url=' + encodeURIComponent(u.replace(/^https?:\/\//, '')) + '&w=1840&h=1840&fit=inside&we&q=86&output=jpg';
+const fotoPDF = u => 'https://images.weserv.nl/?url=' + encodeURIComponent(semHttp(u)) + '&w=1840&h=1840&fit=inside&we&q=86&output=jpg';
 // a foto pronta para o PDF: das imobiliárias pelo serviço de imagens; as da Nickel direto do Firebase (1600 px)
 async function fotoDU(u) {
   if (/^nf:/.test(u)) return fotoNickel(u, 'g');
@@ -2282,7 +2287,7 @@ const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const fotoLiberada = async u => {
   if (/^nf:/.test(u)) return fotoNickel(u, 'g');
-  return 'https://images.weserv.nl/?url=' + encodeURIComponent(u.replace(/^https?:\/\//, '')) + '&w=2400&h=2400&fit=inside&we&output=jpg&q=92';
+  return 'https://images.weserv.nl/?url=' + encodeURIComponent(semHttp(u)) + '&w=2400&h=2400&fit=inside&we&output=jpg&q=92';
 };
 const fotosProntas = new Map(), fotosBaixando = new Set();
 async function baixarFotos(btn, c) {
@@ -2486,7 +2491,7 @@ function paraQuem(i) {
   return `<div class="pq"><span class="pq-t">Para quem enviar${ativos.length ? ` · ${ativos.length} ${plural(ativos.length, 'cliente', 'clientes')}` : ''}</span>${ativos.length ? `<div class="pq-l">${ativos.map(nome).join('')}</div>` : '<p class="pq-v">Nenhum cliente ativo com esse perfil para receber.</p>'}${st}</div>`;
 }
 // grade com todas as fotos do anúncio para escolher a da capa do book
-const miniCapa = u => 'https://images.weserv.nl/?url=' + encodeURIComponent(u.replace(/^https?:\/\//, '')) + '&w=240&h=180&fit=cover&q=70';
+const miniCapa = u => 'https://images.weserv.nl/?url=' + encodeURIComponent(semHttp(u)) + '&w=240&h=180&fit=cover&q=70';
 function escolheCapa(i) {
   const d = j8Det.get(i.k);
   if (!d || d instanceof Promise) {
@@ -3273,7 +3278,7 @@ const PC = { tx: [44, 46, 51], t2: [85, 88, 94], mu: [135, 135, 135], fa: [185, 
 const pTx = (doc, c) => doc.setTextColor(...PC[c]);
 const pFill = (doc, c) => doc.setFillColor(...PC[c]);
 const pDraw = (doc, c) => doc.setDrawColor(...PC[c]);
-const fotoCardPDF = u => 'https://images.weserv.nl/?url=' + encodeURIComponent(u.replace(/_p(\.\w+)$/, '$1').replace(/^https?:\/\//, '')) + '&w=660&h=260&fit=cover&q=80&output=jpg';
+const fotoCardPDF = u => 'https://images.weserv.nl/?url=' + encodeURIComponent(semHttp(u.replace(/_p(\.\w+)$/, '$1'))) + '&w=660&h=260&fit=cover&q=80&output=jpg';
 // "reformada em 2024, porteira fechada; área gourmet" → ['Reformada em 2024', 'Porteira fechada', 'Área gourmet']
 const difsDe = t => String(t || '').split(/[,;\n•]+/).map(x => x.trim().replace(/^[-–]\s*/, '').replace(/\.$/, '')).filter(Boolean).map(x => x[0].toLocaleUpperCase('pt-BR') + x.slice(1)).slice(0, 8);
 // assinatura do Matheus (pedido dele em 09/11): o nome numa fonte de caligrafia (Mrs Saint Delafield, Google Fonts), em tinta
@@ -6491,7 +6496,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-04d';
+const VERSAO = '2026-12-04e';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });

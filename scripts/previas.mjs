@@ -9,7 +9,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', connectare: 'connectare', j8loc: 'j8-locacao' };
+const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', connectare: 'connectare', apolar: 'apolar', j8loc: 'j8-locacao' };
 const DIR = new URL('../i/', import.meta.url);
 const J8_TIPO = { 'APARTAMENTO': 'Apartamento', 'APARTAMENTO GARDEN': 'Apartamento garden', 'COBERTURA': 'Cobertura', 'CASA': 'Casa', 'CASA CONDOMINIO FECHADO': 'Casa em condomínio',
   'SOBRADO': 'Sobrado', 'SOBRADO CONDOMINIO FECHADO': 'Sobrado em condomínio', 'TERRENO': 'Terreno', 'TERRENO CONDOMINIO FECHADO': 'Terreno em condomínio', 'CONJUNTO/COMERCIAL/LOJA': 'Comercial' };
@@ -31,7 +31,7 @@ const reais = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 // nome do empreendimento como na Carteira: "KAÁ" -> "Kaá"
 const empDe = e => e ? (/[a-zà-ú]/.test(e) ? e : e.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase())) : '';
 // a foto da capa do anúncio em 1200×630 (o tamanho da prévia grande do WhatsApp); na J8 o "_p" é a miniatura de 96 px
-const capa = f => 'https://images.weserv.nl/?url=' + encodeURIComponent(String(f).replace(/_p(\.\w+)$/, '$1').replace(/^https?:\/\//, '')) + '&w=1200&h=630&fit=cover&q=72&output=jpg';
+const capa = f => 'https://images.weserv.nl/?url=' + encodeURIComponent(String(f).replace(/_p(\.\w+)$/, '$1').replace(/^https?:\/\/(?!cachefotos\.apolar\.net\/)/, '')) /* Apolar só abre com o https:// */ + '&w=1200&h=630&fit=cover&q=72&output=jpg';
 
 // 25/11 (pedido dele): "ESSA CASA PODE SER SUA · Casa em condomínio no Campo Comprido" (a frase em maiúsculas, pedido dele); o condomínio desce para os detalhes.
 // (o nome do cliente não dá aqui: o arquivo é um por imóvel, público, e o WhatsApp o lê sem rodar nada)

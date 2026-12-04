@@ -9,5 +9,11 @@ export function cofre(src) {
   try { c = JSON.parse(readFileSync(new URL('../dados/complementos.json', import.meta.url), 'utf8')).c || {}; } catch (e) {}
   return codigo => { const x = c[src + ':' + codigo] || {}; return { cp: String(x.cp || '').trim(), bl: String(x.bl || '').trim() }; };
 }
-// tem o número da unidade? (tira "7 andar", "8º andar" antes de procurar o número)
-export const temComplemento = cp => /\d/.test(String(cp || '').replace(/\d+\s*[ºo°ª]?\s*andar/gi, ''));
+// tem o número da unidade? Antes de procurar o número tira o que não é a unidade: andar ("7 andar", "9 pavimento"), torre/bloco
+// ("Torre 3", "Bl. 14"), vaga ("vaga 17") e número antigo da casa ("(Antigo 321)"). "Sobrado III" (romano) vale.
+export const temComplemento = cp => {
+  // endereço escrito no lugar do complemento ("Alameda X 512", "esquina com R. Y, 388", "End. certo: ...") não é unidade
+  if (/^\s*(rua|r\.|alameda|al\.|av\.?|avenida|travessa|tv\.?|esquina|end\.?|endere)/i.test(String(cp || ''))) return false;
+  const s = String(cp || '').replace(/\bZ[A-Z]{1,3}\s*-?\s*\d+/g, '').replace(/\d+\s*[ºo°ª]?\s*(andar|pavimento)/gi, '').replace(/\b(torre|bloco|bl|vaga|antigo)\b\.?\s*[-:nº°]*\s*\w+/gi, '');
+  return /\d/.test(s) || /\b(casa|sobrado|sobr|sb|resid[eê]ncia|unidade|apto?|apartamento)\b\.?\s*[-:nº°]*\s*[IVX]{1,4}\b/i.test(s);
+};
