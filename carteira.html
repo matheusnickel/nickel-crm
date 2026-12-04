@@ -1534,7 +1534,10 @@ const ESTOQUES_TODOS = [
   { id: 'baumhaus', nome: 'Baum Haus', arq: 'dados/baumhaus.json', det: 'dados/baumhaus/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
   // desde 01/12. SYM Imóveis (symimoveis.com.br): tudo à venda em Curitiba; rua e número, SEM complemento; ~6 fotos por imóvel
   // (a galeria completa é proibida pelo robots.txt deles)
-  { id: 'sym', nome: 'SYM', arq: 'dados/sym.json', det: 'dados/sym/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
+  { id: 'sym', nome: 'SYM', arq: 'dados/sym.json', det: 'dados/sym/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
+  // desde 04/12. Connectare Imóveis (connectareimoveis.com.br, ImobiBrasil): tudo à venda em Curitiba; rua, número e COMPLEMENTO
+  // (pedido dele: "complemento é muito importante dessa imob")
+  { id: 'connectare', nome: 'Connectare', arq: 'dados/connectare.json', det: 'dados/connectare/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t }
 ];
 // cada login vê só as imobiliárias dele (Felipe: só a J8)
 const ESTOQUES = ESTOQUES_TODOS.filter(e => !PERFIL.estoques || PERFIL.estoques.includes(e.id));
@@ -6467,7 +6470,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-02m';
+const VERSAO = '2026-12-04a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });

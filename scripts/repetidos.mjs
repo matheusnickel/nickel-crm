@@ -19,8 +19,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 // 26/11: antes de tudo, o cofre de complementos (o que já tivemos nunca se perde; ver scripts/complementos.mjs)
 await import('./complementos.mjs');
 
-const ORDEM = ['j8', 'sis3', 'arya', 'gon', 'prates', 'corretare', 'entre', 'v6', 'zireh', 'nn', 'habitec', 'uniko', 'baumhaus', 'sym', 'mybroker', 'pilar'];
-const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym' };
+const ORDEM = ['j8', 'sis3', 'arya', 'gon', 'prates', 'corretare', 'entre', 'v6', 'zireh', 'nn', 'habitec', 'uniko', 'baumhaus', 'sym', 'connectare', 'mybroker', 'pilar'];
+const ARQ = { j8: 'j8', gon: 'goncalves', sis3: 'sis3', zireh: 'zireh', arya: 'arya', prates: 'prates', pilar: 'pilar', entre: 'entre', v6: 'v6', corretare: 'corretare', mybroker: 'mybroker', nn: 'nn', habitec: 'habitec', uniko: 'uniko', baumhaus: 'baumhaus', sym: 'sym', connectare: 'connectare' };
 const OUT = new URL('../dados/repetidos.json', import.meta.url);
 
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
