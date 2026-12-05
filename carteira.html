@@ -5806,21 +5806,23 @@ function agLe() {
   else if (f.im && f.im.k) { const p = v('ag-ip'); if (p !== null) f.im.p = parseMoney(p); }
 }
 function agResultados() {
-  const q = (ag.f.q || '').trim(); if (!q) return '<p class="vis-h">Digite o nome do prédio ou condomínio, a rua ou o código.</p>';
-  if (!carregados) return '<p class="vis-h">Carregando os estoques…</p>';
+  const q = (ag.f.q || '').trim(); if (!q) return `<p class="vis-h">Digite o nome do prédio ou condomínio, a rua ou o código.${ag.f.tipo === 'venda' ? ' Se o produto não estiver na Carteira (ex.: Bicalho), é só escrever o nome dele.' : ''}</p>`;
+  // 05/12 (pedido dele): o que está escrito vale como o imóvel/produto mesmo sem estar na Carteira (ex.: "Bicalho")
+  const livre = `<p class="vis-h ag-livre">Não está na Carteira? Pode salvar assim: fica <b>“${esc(q)}”</b>.</p>`;
+  if (!carregados) return '<p class="vis-h">Carregando os estoques…</p>' + livre;
   const palavras = norm(q).split(/\s+/).filter(Boolean);
   const r = ESTOQUES.flatMap(e => estoque[e.id] ? estoque[e.id].imoveis : []).filter(i => { const t = norm([i.b, bLabel(i.b), i.e, i.en, i.c, i.ti, i.rot, MASTER ? i.cp : '', EST[i.src].nome].join(' ')); return palavras.every(p => t.includes(p)); }).sort((a, b) => (b.p || 0) - (a.p || 0)).slice(0, 8);
-  return (r.length ? r.map(i => `<button class="vis-r" data-act="ag-pega" data-k="${esc(i.k)}"><i style="background-image:url('${esc(miniatura(capas[i.k] || i.f))}')"></i><span><b>${esc(i.e || tituloImovel(i))}</b><small>${[i.e ? tituloImovel(i) : '', i.en, i.p ? fmtValor(i.p) : '', EST[i.src].nome].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('') : '<p class="vis-h">Nenhum imóvel da base com isso.</p>')
-    + `<button class="vis-txt" data-act="ag-cria">Não está na base? Cadastrar o imóvel${q ? ` “${esc(q)}”` : ''}</button>`;
+  return (r.length ? r.map(i => `<button class="vis-r" data-act="ag-pega" data-k="${esc(i.k)}"><i style="background-image:url('${esc(miniatura(capas[i.k] || i.f))}')"></i><span><b>${esc(i.e || tituloImovel(i))}</b><small>${[i.e ? tituloImovel(i) : '', i.en, i.p ? fmtValor(i.p) : '', EST[i.src].nome].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('') : '<p class="vis-h">Nenhum imóvel da Carteira com isso.</p>')
+    + livre + `<button class="vis-txt" data-act="ag-cria">Pôr também endereço e nº do apto ou da casa</button>`;
 }
 function agForm() {
   const f = ag.f, e = !f.novo && ag.ev.get(f.id), visita = agVisitaTipo(f.tipo), reuniao = f.tipo === 'rp' || f.tipo === 'rn', i = f.im;
-  const imovel = !visita ? '' : `<div><span class="lbl">Imóvel *</span>${i && i.k ? (() => { const x = IMOVEL.get(i.k); return `<div class="vis-sel">${x ? `<i style="background-image:url('${esc(miniatura(capas[x.k] || x.f))}')"></i>` : ''}<span><b>${esc(i.nome || i.tit)}</b><small>${[i.nome ? i.tit : '', i.en, x ? EST[x.src].nome : ''].filter(Boolean).map(esc).join(' · ')}</small></span><button class="link" data-act="ag-troca">Trocar</button></div>`; })()
+  const imovel = !visita ? '' : `<div><span class="lbl">${f.tipo === 'venda' ? 'Imóvel ou produto *' : 'Imóvel *'}</span>${i && i.k ? (() => { const x = IMOVEL.get(i.k); return `<div class="vis-sel">${x ? `<i style="background-image:url('${esc(miniatura(capas[x.k] || x.f))}')"></i>` : ''}<span><b>${esc(i.nome || i.tit)}</b><small>${[i.nome ? i.tit : '', i.en, x ? EST[x.src].nome : ''].filter(Boolean).map(esc).join(' · ')}</small></span><button class="link" data-act="ag-troca">Trocar</button></div>`; })()
     : f.cria ? `<div class="ag-novo"><div class="vis-top" style="margin:0"><span class="lbl" style="margin:0">Imóvel fora da base</span><button class="link" data-act="ag-troca">Procurar na base</button></div>
         <div class="fl"><label class="lbl" for="ag-in">Prédio ou condomínio</label><input id="ag-in" value="${esc(i ? i.nome : f.q)}" autocomplete="off" placeholder="Ex.: Landscape"></div>
         <div class="fl"><label class="lbl" for="ag-ie">Endereço</label><input id="ag-ie" value="${esc(i ? i.en : '')}" autocomplete="off" placeholder="Rua e número"></div>
         <div class="fl"><label class="lbl" for="ag-ic">Nº do apartamento ou da casa</label><input id="ag-ic" value="${esc(i ? i.cp : '')}" autocomplete="off" placeholder="Ex.: apto 1201"></div></div>`
-    : `<input id="ag-q" type="search" autocomplete="off" placeholder="Ex.: Landscape, Rua Nestor Victor, 78322" value="${esc(f.q)}"><div id="ag-res" class="vis-res">${agResultados()}</div>`}</div>
+    : `<input id="ag-q" type="search" autocomplete="off" placeholder="${f.tipo === 'venda' ? 'Ex.: Landscape, Rua Nestor Victor, Bicalho' : 'Ex.: Landscape, Rua Nestor Victor, 78322'}" value="${esc(f.q)}"><div id="ag-res" class="vis-res">${agResultados()}</div>`}</div>
     ${i && (i.k || f.cria) ? `<div class="fl"><label class="lbl" for="ag-ip">Valor</label><input id="ag-ip" inputmode="numeric" value="${i.p ? 'R$ ' + i.p.toLocaleString('pt-BR') : ''}" autocomplete="off" placeholder="R$"></div>` : ''}`;
   // veio da voz: diz o que ainda falta (e some quando estiver tudo)
   const falta = f.voz ? [!f.tipo && 'o que é', !f.ini && 'o horário', visita && !(i && (i.k || i.nome || i.en)) && 'o imóvel', reuniao && !f.local && 'o local'].filter(Boolean) : [];
@@ -5845,7 +5847,9 @@ async function agSalva() {
   if (!f.data) return err('Escolha a data.'); if (!f.ini) return err('Escolha o horário.');
   if (f.fim && f.fim <= f.ini) return err('O término precisa ser depois do início.');
   if ((f.tipo === 'rp' || f.tipo === 'rn') && !f.local) return err('Escreva o local da reunião.');
-  if (agVisitaTipo(f.tipo) && !(f.im && (f.im.k || f.im.nome || f.im.en))) return err('Escolha o imóvel na base ou cadastre o prédio ou o endereço.');
+  // 05/12 (pedido dele): imóvel fora da Carteira vale escrito à mão — o que está na busca vira o nome do imóvel/produto
+  if (agVisitaTipo(f.tipo) && !(f.im && (f.im.k || f.im.nome || f.im.en)) && (f.q || '').trim()) f.im = { k: '', nome: f.q.trim(), en: '', cp: '', p: 0, tit: '' };
+  if (agVisitaTipo(f.tipo) && !(f.im && (f.im.k || f.im.nome || f.im.en))) return err(f.tipo === 'venda' ? 'Escreva o imóvel ou o produto (da Carteira ou não).' : 'Escreva o imóvel: da Carteira ou o nome, endereço ou prédio.');
   const agora = new Date().toISOString(), antes = !f.novo ? ag.ev.get(f.id) : null;
   const e = agLimpo(Object.assign({}, f, { id: f.id || newId('a'), im: agVisitaTipo(f.tipo) ? f.im : null, local: f.tipo === 'rp' || f.tipo === 'rn' ? f.local : '', criadoEm: f.criadoEm || agora, atualizadoEm: agora }));
   const btn = document.querySelector('[data-act="ag-salva"]'); if (btn) { btn.disabled = true; btn.textContent = 'Salvando…'; }
@@ -6495,7 +6499,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-05a';
+const VERSAO = '2026-12-05b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
