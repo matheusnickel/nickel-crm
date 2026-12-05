@@ -115,6 +115,14 @@ function ficha(html, L) {
   let fotos = [...vistas.keys()].sort((a, b) => a - b).map(k => vistas.get(k));
   const gal = (html.match(/<script id="imovel-fotos-data" type="application\/json">([\s\S]*?)<\/script>/) || [])[1];
   if (!fotos.length) try { const g = JSON.parse(gal); if (String(g.codImovel) === L.c) fotos = g.fotos.map(f => f.src); } catch (e) {}
+  // 05/12 (ele reclamou: "só foi 8 fotos, eu quero todas"): o site novo dá nome aleatório às fotos (4417033_7bbefddb-....webp, sem _1, _2)
+  // e o ld+json só tem 8; a galeria inteira está nos <div class="carousel-item imovel-foto">, na ordem do anúncio
+  if (!fotos.length) {
+    const rx = new RegExp(`https://cdn-ms\\.pipeimob\\.com\\.br/[^"'\\\\\\s?]*/${L.c}/${L.c}_[\\w-]+\\.(?:webp|jpe?g|png)`, 'g');
+    const daGaleria = [...html.matchAll(/<div class="carousel-item imovel-foto[^"]*">([\s\S]*?)<\/div>\s*<\/div>/g)].flatMap(m => m[1].match(rx) || []);
+    const todas = [...new Set((daGaleria.length ? daGaleria : html.match(rx) || []))].map(u => u + '?wm=rede&codimob=1&w=1200&h=1200');
+    if (todas.length) fotos = todas;
+  }
   if (!fotos.length) fotos = [].concat(ld.image || []);
   const k = t.indexOf('| Características |'), f = t.indexOf('| Faça uma simulação', k);
   const car = {}, pc = (k > 0 ? t.slice(k + 19, f > 0 ? f : k + 4000) : '').split(' | ').map(s => ent(s.trim())).filter(Boolean);

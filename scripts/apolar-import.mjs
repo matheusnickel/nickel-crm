@@ -89,8 +89,10 @@ function ficha(d) {
   const fotos = ((d.popup_fotos && d.popup_fotos.Foto) || []).slice()
     .sort((a, b) => (+(b.Principal || [0])[0] - +(a.Principal || [0])[0]) || (+(a.ORDEM || [0])[0] - +(b.ORDEM || [0])[0]))
     .map(f => (f.URLArquivo || [])[0]).filter(Boolean);
-  const unicas = [...new Set(fotos)];
-  if (d.foto_principal && !unicas.length) unicas.push(d.foto_principal);
+  // "semfoto.jpg" é a imagem genérica "sem foto" da Apolar (anúncio sem foto no site): não entra como foto do imóvel
+  const semFoto = u => /semfoto/i.test(u || '');
+  const unicas = [...new Set(fotos)].filter(u => !semFoto(u));
+  if (d.foto_principal && !semFoto(d.foto_principal) && !unicas.length) unicas.push(d.foto_principal);
   const anoAtual = new Date().getFullYear(), idade = +d.idade || 0;
   const ano = idade > 1900 ? idade : idade > 0 ? anoAtual - idade : 0;
   const feats = (d.features || []).map(x => FEAT[norm(x)]).filter(Boolean);
