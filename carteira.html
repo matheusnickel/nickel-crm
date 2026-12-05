@@ -1532,9 +1532,7 @@ const ESTOQUES_TODOS = [
   // desde 01/12. Baum Haus (baumhaus.com.br): tudo à venda em Curitiba, inclusive os da rede de parceiras (código com sufixo); rua,
   // número e complemento
   { id: 'baumhaus', nome: 'Baum Haus', arq: 'dados/baumhaus.json', det: 'dados/baumhaus/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
-  // desde 01/12. SYM Imóveis (symimoveis.com.br): tudo à venda em Curitiba; rua e número, SEM complemento; ~6 fotos por imóvel
-  // (a galeria completa é proibida pelo robots.txt deles)
-  { id: 'sym', nome: 'SYM', arq: 'dados/sym.json', det: 'dados/sym/', tipo: t => TIPOS.includes(t) ? t : '', rotulo: t => t },
+  // SYM Imóveis (symimoveis.com.br, de 01/12 a 05/12) saiu a pedido dele (só ~6 fotos por imóvel: o robots.txt deles proíbe a galeria)
   // desde 04/12. Connectare Imóveis (connectareimoveis.com.br, ImobiBrasil): tudo à venda em Curitiba; rua, número e COMPLEMENTO
   // (pedido dele: "complemento é muito importante dessa imob")
   // 04/12: Corretare e Connectare SÓ COM COMPLEMENTO (número da unidade), filtro nos robôs (scripts/so-complemento.mjs)
@@ -6499,7 +6497,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-05b';
+const VERSAO = '2026-12-05c';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });

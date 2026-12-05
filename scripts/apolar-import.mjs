@@ -137,6 +137,7 @@ for (const d of todos) {
   if (!i.p) { conta('sem preço'); continue; }
   if (/jazigo|cemit[eé]rio|t[uú]mulo/i.test(`${i.cp} ${d.tipo} ${String(d.descricao || '').slice(0, 300)}`)) { conta('jazigo'); continue; } // "terreno" de cemitério
   lidos++;
+  if (!detalhe.fotos.length) { conta('sem foto no site'); continue; } // 05/12 (pedido dele): anúncio sem foto não entra
   const k = doCofre(i.c), cp = i.cp || k.cp;
   if (!temComplemento(cp)) { semComp.push(`${i.c} ${i.t} (${cp || 'vazio'})`); continue; } // sem complemento: não entra
   i.cp = detalhe.cp = cp; if (!i.bl && k.bl) i.bl = detalhe.bl = k.bl;

@@ -144,7 +144,8 @@ function ficha(t, c, L = {}) {
 }
 
 await mkdir(DIR, { recursive: true });
-let anterior = 0; try { anterior = JSON.parse(await readFile(OUT, 'utf8')).total || 0; } catch {}
+let anterior = 0; try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
+let lidos = 0; // lidos no site (antes de tirar os de 1 foto): é o que mede se a importação veio inteira
 const imoveis = [], fora = {}; let falhas = 0;
 // o que a lista já diz que fica de fora nem abre a página
 const fila = [...lista.values()].filter(o => {
@@ -160,6 +161,9 @@ async function trabalhador() {
       for (let t = 1; t <= 3 && !r; t++) { const html = await pega(`${SITE}/imovel/${c}`); if (!html) break; r = ficha(rsc(html), c, lista.get(c)); if (!r) await espera(2500 * t); }
       if (!r) { fora['sem dados'] = (fora['sem dados'] || 0) + 1; continue; }
       if (r.fora) { fora[r.fora] = (fora[r.fora] || 0) + 1; continue; }
+      lidos++;
+      // 05/12 (pedido dele): anúncio com 1 foto só (o site da Úniko só tem a capa) ou nenhuma não entra na Carteira
+      if ((r.detalhe.fotos || []).length <= 1) { fora['1 foto ou nenhuma'] = (fora['1 foto ou nenhuma'] || 0) + 1; continue; }
       await writeFile(new URL(c + '.json', DIR), JSON.stringify(r.detalhe));
       imoveis.push(r.i);
     } catch (e) { falhas++; }
@@ -167,11 +171,11 @@ async function trabalhador() {
   }
 }
 await Promise.all([trabalhador(), trabalhador()]);
-if (imoveis.length < Math.max(300, anterior * 0.7)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(300, anterior * 0.7)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'Úniko Imóveis (unikoimoveis.com.br): imóveis à venda em Curitiba', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
+await writeFile(OUT, JSON.stringify({ fonte: 'Úniko Imóveis (unikoimoveis.com.br): imóveis à venda em Curitiba', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
 console.log(`Estoque da Úniko: ${imoveis.length} imóveis (${lista.size} na lista, ${falhas} falhas). Fora:`, fora);
 console.log('Por tipo:', porTipo);
