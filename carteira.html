@@ -823,6 +823,36 @@ button.pcs:hover{border-color:var(--tq)}
   .ag-mes{font-size:22px}
   .ag-hr{grid-template-columns:1fr 1fr}.ag-hr .d{grid-column:1 / -1}
 }
+/* 07/12: aba Proprietários (só no perfil do Matheus) */
+.pr-predio .ic{width:46px;height:46px;border-radius:12px;background:var(--orbg);color:var(--or2);display:grid;place-items:center;flex-shrink:0}
+.pr-predio .ic svg{width:24px;height:24px}
+.pr-predio b{font-size:17px;font-weight:600}
+.pr-predio .chev{color:var(--faint);font-size:22px;flex-shrink:0}
+.pr-volta{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.04em}
+.pr-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px}
+.pr-hd h2{font-weight:300;font-size:26px;line-height:1.15}
+.pr-hd h2 b{font-weight:600}
+.pr-hd p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.pr-nums{display:flex;gap:18px;flex-wrap:wrap}
+.pr-nums div{display:flex;flex-direction:column}
+.pr-nums b{font-size:24px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+.pr-nums span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pr-busca{margin-top:16px}
+.pr-tab{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh1);overflow:hidden}
+.pr-l{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:4px 14px;padding:11px 16px 11px 0;border-top:1px solid var(--line)}
+.pr-l:first-child{border-top:0}
+.pr-l .ap{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;padding-left:16px;border-left:3px solid var(--faint);line-height:1.6}
+.pr-l.pj .ap{border-left-color:var(--tq);color:var(--tq2)}
+.pr-l.mx .ap{border-left-color:var(--or);color:var(--or2)}
+.pr-l .nm{min-width:0;font-size:15px;overflow-wrap:anywhere}
+.pr-l .nm small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.pr-l .dc{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-l .dc em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;border-radius:4px;padding:1px 6px;background:var(--bg2);color:var(--muted)}
+.pr-l.pj .dc em,.pr-l.mx .dc em{background:var(--tqbg);color:var(--tq2)}
+.pr-l .dc button{color:var(--text2);border-bottom:1px dashed var(--line2)}
+.pr-l .dc button:hover{color:var(--text)}
+.pr-vazio{padding:22px 16px;color:var(--muted);font-size:14px}
+@media (max-width:600px){.pr-l{grid-template-columns:52px 1fr;padding-right:12px}.pr-l .ap{padding-left:12px;grid-row:span 2}.pr-l .dc{grid-column:2}.pr-hd h2{font-size:22px}}
 nav.bnav button{min-width:0}
 /* 25/11: com a Agenda são 7 botões; no celular estreito o nome vai sem caixa alta para caber */
 @media (max-width:430px){nav.bnav button{letter-spacing:0;text-transform:none;font-size:10.5px;padding:4px 0}nav.bnav{padding-left:2px;padding-right:2px}nav.bnav svg{width:21px;height:21px}}
@@ -946,6 +976,7 @@ nav.bnav button{min-width:0}
       <button data-tab="metricas">Métricas</button>
       <button data-tab="pareceres">Parecer</button>
       <button data-tab="nickel">Nickel</button>
+      <button data-tab="donos" class="so-meu">Proprietários</button>
     </nav>
     <div class="top-r">
       <span id="sync" class="sync"><span class="t">Carregando…</span></span>
@@ -1006,6 +1037,13 @@ nav.bnav button{min-width:0}
       <div id="nk-list" class="list" style="margin-top:16px"></div>
     </section>
 
+    <!-- PROPRIETÁRIOS (07/12, pedido dele): só no perfil do Matheus. Os prédios e quem é dono de cada apartamento (com CPF/CNPJ).
+         Os nomes e documentos NÃO ficam neste arquivo (o site é público): vêm do Firebase, coleção carteira_proprietarios. -->
+    <section id="v-donos" class="hidden so-meu">
+      <div class="phd"><div class="ttl"><span class="kick">Só no seu perfil</span><h1>Proprietários</h1></div><span class="sub" id="pr-sub"></span></div>
+      <div id="pr-corpo" style="margin-top:20px"></div>
+    </section>
+
     <!-- AGENDA (25/11): compromissos da equipe (visitas de angariação e de venda, reuniões) num calendário; todos veem todos -->
     <section id="v-agenda" class="hidden">
       <div class="phd"><div class="ttl"><span class="kick">Equipe Nickel</span><h1>Agenda</h1></div><button class="btn-or sm" data-act="ag-novo" style="margin-left:auto">+ Compromisso</button></div>
@@ -1043,6 +1081,7 @@ nav.bnav button{min-width:0}
     <button data-tab="metricas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Métricas</button>
     <button data-tab="pareceres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg>Parecer</button>
     <button data-tab="nickel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8l4 4-4 4-4-4z"/></svg>Nickel</button>
+    <button data-tab="donos" class="so-meu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10.5 21v-3h3v3"/></svg>Prédios</button>
   </nav>
   <button class="vzfab" data-act="vz-mic" aria-label="Perguntar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
   <button class="fab" data-act="novo" aria-label="Novo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -5291,15 +5330,97 @@ function renderAll() {
   updateSync();
 }
 
+// ── PROPRIETÁRIOS (07/12, pedido dele) ──
+// Só no perfil do Matheus, e só quando ele mesmo entrou (o Gabriel abrindo o perfil do Matheus pelo menu não vê).
+// Um documento por prédio em carteira_proprietarios: { nome, unidades: [{ apto, nome, doc }] }. Nada disso fica no
+// arquivo do site (que é público); é lido do Firebase só quando ele abre a aba, uma vez por abertura da página.
+const SO_MEU = PERFIL_ID === 'matheus' && MASTER_ORIGEM === 'matheus';
+const PR_COL = 'carteira_proprietarios' + (TESTE ? '_TESTE_CLAUDE' : '');
+const pr = { predios: null, erro: false, lendo: false, aberto: null, q: '' };
+const prNum = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
+const prDigitos = s => String(s || '').replace(/\D/g, '');
+function prLimpa(o, id) {
+  const unidades = (Array.isArray(o.unidades) ? o.unidades : []).map(u => ({ apto: String(u.apto || '').trim(), nome: String(u.nome || '').trim(), doc: String(u.doc || '').trim() }))
+    .filter(u => u.apto || u.nome).sort((a, b) => prNum(a.apto) - prNum(b.apto) || a.apto.localeCompare(b.apto));
+  return { id, nome: String(o.nome || id), unidades };
+}
+async function prCarrega(forca) {
+  if (!SO_MEU || pr.lendo || (pr.predios && !forca)) return;
+  pr.lendo = true; pr.erro = false;
+  try {
+    const r = await fetch(`${FB_ROOT}/${PR_COL}?key=${FB_KEY}&pageSize=100`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    pr.predios = (d.documents || []).map(x => prLimpa(fromFs({ mapValue: { fields: x.fields || {} } }), decodeURIComponent(x.name.split('/').pop())))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  } catch (e) { pr.erro = true; }
+  pr.lendo = false;
+  if (ui.tab === 'donos') renderDonos();
+}
+// quantos proprietários diferentes (o mesmo CPF/CNPJ em vários aptos conta uma vez) e quantas unidades cada um tem
+function prDonos(p) {
+  const m = new Map();
+  p.unidades.forEach(u => { const k = prDigitos(u.doc) || u.nome.toLowerCase(); if (!m.has(k)) m.set(k, { pj: prDigitos(u.doc).length === 14, aptos: [] }); m.get(k).aptos.push(u.apto); });
+  return m;
+}
+const PR_ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10.5 21v-3h3v3"/></svg>';
+function renderDonos() {
+  const el = $('#pr-corpo'); if (!el || !SO_MEU) return;
+  const sub = $('#pr-sub');
+  if (!pr.predios) {
+    sub.textContent = '';
+    el.innerHTML = pr.erro ? `<div class="pr-vazio">Não consegui abrir a lista agora. Confira a internet. <button class="link" data-act="pr-recarrega">Tentar de novo</button></div>` : `<div class="pr-vazio">Carregando…</div>`;
+    return;
+  }
+  const p = pr.aberto && pr.predios.find(x => x.id === pr.aberto);
+  if (!p) {
+    pr.aberto = null;
+    sub.textContent = pr.predios.length === 1 ? '1 prédio' : pr.predios.length + ' prédios';
+    el.innerHTML = pr.predios.length ? `<div class="list">${pr.predios.map(x => { const n = prDonos(x).size;
+      return `<button class="crow pr-predio" data-act="pr-abre" data-id="${esc(x.id)}"><span class="ic">${PR_ICONE}</span><div class="cm"><b>${esc(x.nome)}</b><div class="meta">${x.unidades.length} unidades<span class="ms"></span>${n} ${n === 1 ? 'proprietário' : 'proprietários'}</div></div><span class="chev">›</span></button>`; }).join('')}</div>`
+      : `<div class="pr-vazio">Nenhum prédio cadastrado ainda.</div>`;
+    return;
+  }
+  sub.textContent = '';
+  const donos = prDonos(p), vals = [...donos.values()];
+  const q = pr.q.trim().toLowerCase(), qd = prDigitos(q);
+  const tira = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const lista = !q ? p.unidades : p.unidades.filter(u => tira(u.nome).includes(tira(q)) || u.apto.toLowerCase() === q || (qd && (u.apto === qd || prDigitos(u.doc).includes(qd))));
+  const linha = u => {
+    const k = prDigitos(u.doc) || u.nome.toLowerCase(), d = donos.get(k), pj = prDigitos(u.doc).length === 14, mx = d && d.aptos.length > 1;
+    const outros = mx ? `<small>Dono de ${d.aptos.length} unidades: ${d.aptos.map(esc).join(', ')}</small>` : '';
+    return `<div class="pr-l${mx ? ' mx' : pj ? ' pj' : ''}"><span class="ap">${esc(u.apto)}</span><div class="nm">${esc(u.nome)}${outros}</div>`
+      + `<div class="dc"><em>${pj ? 'PJ' : 'PF'}</em>${u.doc ? `<button data-act="pr-copia" data-v="${esc(u.doc)}" title="Copiar">${esc(u.doc)}</button>` : '—'}</div></div>`;
+  };
+  const busca = $('#pr-q'), foco = busca && document.activeElement === busca, pos = foco ? busca.selectionStart : 0;
+  el.innerHTML = `<button class="pr-volta" data-act="pr-volta">‹ Todos os prédios</button>
+    <div class="pr-hd"><div><h2>Proprietários do <b>${esc(p.nome)}</b></h2><p>Em ordem de apartamento. Toque no CPF ou CNPJ para copiar.</p></div>
+      <div class="pr-nums"><div><b>${p.unidades.length}</b><span>Unidades</span></div><div><b>${donos.size}</b><span>Proprietários</span></div><div><b>${vals.filter(x => !x.pj).length}</b><span>PF</span></div><div><b>${vals.filter(x => x.pj).length}</b><span>Empresas</span></div></div></div>
+    <div class="bar-tools pr-busca"><div class="ta"><input id="pr-q" type="search" placeholder="Nome, apto ou CPF/CNPJ…" autocomplete="off" aria-label="Buscar proprietário" value="${esc(pr.q)}"></div></div>
+    <div class="pr-tab">${lista.length ? lista.map(linha).join('') : `<div class="pr-vazio">Ninguém com “${esc(pr.q)}” neste prédio.</div>`}</div>`;
+  if (foco) { const b = $('#pr-q'); b.focus(); b.setSelectionRange(pos, pos); }
+}
+function prAcao(a, el) {
+  switch (a) {
+    case 'pr-abre': pr.aberto = el.dataset.id; pr.q = ''; renderDonos(); window.scrollTo(0, 0); break;
+    case 'pr-volta': pr.aberto = null; pr.q = ''; renderDonos(); window.scrollTo(0, 0); break;
+    case 'pr-recarrega': prCarrega(true); renderDonos(); break;
+    case 'pr-copia': Promise.resolve(copiarTexto(el.dataset.v)).then(() => toast('Copiado: ' + el.dataset.v)).catch(() => toast('Não consegui copiar.')); break;
+  }
+}
+document.addEventListener('input', e => { if (e.target.id === 'pr-q') { pr.q = e.target.value; renderDonos(); } });
+
 // ── NAVEGAÇÃO ──
 function go(tab) {
+  if (tab === 'donos' && !SO_MEU) tab = 'clientes'; // Proprietários: só no perfil do Matheus
   if (tab === 'voz' && !MASTER) tab = 'clientes'; // perguntar por voz: só Matheus e Gabriel (23/11, pedido do Matheus)
   ui.tab = tab;
-  ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz'].forEach(t => $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' ? 'imoveis' : tab)));
+  ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz', 'donos'].forEach(t => $('#v-' + t) && $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' ? 'imoveis' : tab)));
   if (tab === 'metricas') renderMetricas();
   if (tab === 'agenda') { renderAgenda(); agCarrega(ag.mes); }
   if (tab === 'oferta') { renderOferta(); oaCarrega(); }
   if (tab === 'voz') renderVoz();
+  if (tab === 'donos') { renderDonos(); prCarrega(); }
   if (tab === 'nickel') { renderNickel(); carregaNickel().then(ok => { if (ok && ui.tab === 'nickel') nkAtualizaTudo(); }); }
   // o "+" flutuante do celular: na aba Nickel cadastra imóvel; nas outras, cliente
   const fab = $('.fab'); if (fab) { fab.dataset.act = tab === 'nickel' ? 'nk-novo' : tab === 'agenda' ? 'ag-novo' : tab === 'oferta' ? 'oa-lead' : 'novo'; fab.setAttribute('aria-label', tab === 'nickel' ? 'Novo imóvel' : tab === 'agenda' ? 'Novo compromisso' : tab === 'oferta' ? 'Novo lead' : 'Novo cliente'); }
@@ -6325,6 +6446,7 @@ document.addEventListener('click', e => {
   if (a.startsWith('nk-')) { nkAcao(a, el); return; }
   if (a.startsWith('ag-')) { agAcao(a, el); return; }
   if (a.startsWith('oa-')) { oaAcao(a, el); return; }
+  if (a.startsWith('pr-')) { if (SO_MEU) prAcao(a, el); return; }
   if (a.startsWith('vz-')) { if (MASTER) vzAcao(a, el); return; }
   switch (a) {
     case 'p-novo': editaParecer(limpaParecer({})); break;
@@ -6497,7 +6619,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-05c';
+const VERSAO = '2026-12-07a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
@@ -6561,6 +6683,7 @@ if (TESTE) $('#teste-bar').classList.remove('hidden');
 // o que muda por login: abas, iniciais do menu
 document.documentElement.classList.toggle('perfil-corretor', !MASTER);
 if (!MASTER) document.querySelectorAll('.vztop, .vzfab, #v-voz > *, #vz-ov > *').forEach(x => x.remove()); // sem o botão de voz no login do Felipe
+if (!SO_MEU) document.querySelectorAll('.so-meu').forEach(x => x.remove()); // aba Proprietários: só o Matheus, entrando como ele mesmo
 $('.top .avatar').textContent = PERFIL.nome.charAt(0);
 // troca de perfil (só para quem entrou como master): os perfis no menu e, vendo outro perfil, a faixa para voltar ao seu
 if (MASTER_ORIGEM) {
