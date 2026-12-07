@@ -1119,12 +1119,22 @@ const LS_AUTH = 'carteira_auth';
 // que entrou com a antiga volta para a tela de entrada. Sessões antigas (só o id) valem para Matheus e Gabriel; a do Felipe
 // não (a senha dele foi trocada em 20/11, então ele entra de novo com a nova).
 const PERFIL_ID = (() => {
+  let id = null;
   try {
     const s = JSON.parse(localStorage.getItem(LS_AUTH));
-    if (s === true) return 'matheus';
-    if (s && typeof s === 'object') return PERFIS[s.p] && PERFIS[s.p].hash.slice(0, 12) === s.h ? s.p : null;
-    return PERFIS[s] && s !== 'felipe' ? s : null;
+    if (s === true) id = 'matheus';
+    else if (s && typeof s === 'object') id = PERFIS[s.p] && PERFIS[s.p].hash.slice(0, 12) === s.h ? s.p : null;
+    else id = PERFIS[s] && s !== 'felipe' ? s : null;
   } catch (e) { return null; }
+  // 07/12 (pedido dele): ninguém abre o perfil do Matheus pelo menu. Se o aparelho é do Gabriel (marca de master dele) e ficou
+  // aberto no perfil do Matheus (da troca de antes), volta para o do Gabriel. Para entrar como Matheus, só com a senha dele.
+  if (id === 'matheus') {
+    try {
+      const m = JSON.parse(localStorage.getItem('carteira_master'));
+      if (m && m.p !== 'matheus' && PERFIS[m.p] && PERFIS[m.p].master && PERFIS[m.p].hash.slice(0, 12) === m.h) { localStorage.setItem(LS_AUTH, JSON.stringify(m)); return m.p; }
+    } catch (e) {}
+  }
+  return id;
 })();
 const PERFIL = PERFIS[PERFIL_ID || 'matheus'], MASTER = PERFIL.master;
 // 02/12 (pedido dele): quem entrou como master (Matheus ou Gabriel) abre os outros perfis pelo menu, sem senha, e volta para o seu.
@@ -1134,6 +1144,8 @@ const MASTER_ORIGEM = (() => {
   try { const m = JSON.parse(localStorage.getItem(LS_MASTER)); if (m && PERFIS[m.p] && PERFIS[m.p].master && PERFIS[m.p].hash.slice(0, 12) === m.h) return m.p; } catch (e) {}
   return MASTER && PERFIL_ID ? PERFIL_ID : null;
 })();
+// 07/12 (pedido dele): o perfil do Matheus não aparece no menu do Gabriel (o Felipe já não tem a troca de perfil)
+const podeAbrirPerfil = k => k !== 'matheus' || MASTER_ORIGEM === 'matheus';
 if (MASTER_ORIGEM && MASTER_ORIGEM === PERFIL_ID) { try { localStorage.setItem(LS_MASTER, JSON.stringify({ p: PERFIL_ID, h: PERFIL.hash.slice(0, 12) })); } catch (e) {} }
 const COL = PERFIL.col + (TESTE ? '_TESTE_CLAUDE' : '');
 const LS_CACHE = 'carteira_cache_' + COL, LS_PEND = 'carteira_pending_' + COL;
@@ -6458,7 +6470,7 @@ document.addEventListener('click', e => {
     case 'recarregar': menu.classList.add('hidden'); loaded = false; updateSync(); refresh(false, true); break;
     case 'sair': try { localStorage.removeItem(LS_AUTH); localStorage.removeItem(LS_MASTER); } catch (er) {} location.reload(); break;
     // 02/12: master abre outro perfil (Felipe, Gabriel ou Matheus) sem senha; a página recarrega com a carteira daquele perfil
-    case 'perfil': if (MASTER_ORIGEM && PERFIS[v] && v !== PERFIL_ID) { lsSet(LS_AUTH, { p: v, h: PERFIS[v].hash.slice(0, 12) }); location.reload(); } break;
+    case 'perfil': if (MASTER_ORIGEM && PERFIS[v] && v !== PERFIL_ID && podeAbrirPerfil(v)) { lsSet(LS_AUTH, { p: v, h: PERFIS[v].hash.slice(0, 12) }); location.reload(); } break;
     case 'alimentar': ui.c.f = 'alimentar'; go('clientes'); renderClientes(); break;
     case 'ficha': if (ui.sheet && ui.sheet.kind === 'form') closeSheet(); renderFicha(id); break;
     // do "Para quem enviar" (aba Imóveis): abre a ficha já nos imóveis novos dele
@@ -6619,7 +6631,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-07a';
+const VERSAO = '2026-12-07b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
@@ -6687,7 +6699,7 @@ if (!SO_MEU) document.querySelectorAll('.so-meu').forEach(x => x.remove()); // a
 $('.top .avatar').textContent = PERFIL.nome.charAt(0);
 // troca de perfil (só para quem entrou como master): os perfis no menu e, vendo outro perfil, a faixa para voltar ao seu
 if (MASTER_ORIGEM) {
-  $('#menu-perfis').innerHTML = `<div class="menu-lbl">Abrir o perfil</div>` + LG_ORDEM.filter(k => PERFIS[k]).map(k => `<button data-act="perfil" data-v="${k}" class="mperfil${k === PERFIL_ID ? ' on' : ''}"><i class="${AG_COR[k] || ''}"></i>${esc(PERFIS[k].nome)}${k === PERFIL_ID ? '<small>aberto</small>' : ''}</button>`).join('');
+  $('#menu-perfis').innerHTML = `<div class="menu-lbl">Abrir o perfil</div>` + LG_ORDEM.filter(k => PERFIS[k] && podeAbrirPerfil(k)).map(k => `<button data-act="perfil" data-v="${k}" class="mperfil${k === PERFIL_ID ? ' on' : ''}"><i class="${AG_COR[k] || ''}"></i>${esc(PERFIS[k].nome)}${k === PERFIL_ID ? '<small>aberto</small>' : ''}</button>`).join('');
   if (PERFIL_ID && PERFIL_ID !== MASTER_ORIGEM) { const b = $('#perfil-bar'); b.innerHTML = `Vendo o perfil de <b>${esc(PERFIS[PERFIL_ID].nome)}</b><button data-act="perfil" data-v="${MASTER_ORIGEM}">Voltar para ${esc(firstName(PERFIS[MASTER_ORIGEM].nome))}</button>`; b.classList.remove('hidden'); }
 }
 if (PERFIL_ID) startApp();
