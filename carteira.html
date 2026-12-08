@@ -63,7 +63,11 @@ em{font-style:normal;color:var(--or)}
 .tabs button.on{background:var(--tq);color:#fff}
 /* 02/12: com a aba Oferta, 8 abas: no notebook (até 1500 px) as abas ficam mais justas para o "+ Cliente" caber */
 @media (max-width:1500px){.tabs{margin-left:6px;gap:2px}.tabs button{padding:8px 10px;letter-spacing:.07em}.top{gap:14px}}
-.top-r{margin-left:auto;display:flex;align-items:center;gap:14px;position:relative}
+/* 08/12 (pedido dele): no notebook a barra de cima passava da tela e aparecia a barra de rolagem embaixo: as abas encolhem
+   (rolam por dentro, sem barra) em vez de empurrar a página, e o "Salvo na nuvem" virou só a bolinha (texto só quando há problema) */
+.tabs{min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex-shrink:0;white-space:nowrap}
+.sync:not(.warn) .t{display:none}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:14px;position:relative;flex-shrink:0}
 .sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
 .sync::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--tq);flex-shrink:0}
 .sync.busy::before{background:var(--or);animation:pulse 1s infinite}
@@ -6637,7 +6641,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-08a';
+const VERSAO = '2026-12-08b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
