@@ -8,6 +8,7 @@
 // Fotos com a marca d'água da My Broker (mantida, como na Pilar). Rua sem número; o "complemento" deles é texto livre,
 // copiado como está. Roda à mão: node scripts/mybroker-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento, ehNumeroDaRua } from './so-complemento.mjs';
 
 const SITE = 'https://www.mybroker.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
@@ -109,9 +110,9 @@ function ficha(html, c, info) {
 
 await mkdir(DIR, { recursive: true });
 let anterior = 0;
-try { anterior = JSON.parse(await readFile(OUT, 'utf8')).total || 0; } catch {}
-const imoveis = [], semTipo = {};
-let falhas = 0;
+try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
+const imoveis = [], semTipo = {}, semComp = [], doCofre = cofre('mybroker');
+let falhas = 0, lidos = 0; // lidos no site: mede se a importação veio inteira
 const fila = [...lista.entries()];
 async function trabalhador() {
   while (fila.length) {
@@ -119,6 +120,12 @@ async function trabalhador() {
     try {
       const { i, detalhe } = ficha(await pega(info.u), c, info);
       if (!i.t) { semTipo[info.tipoLink] = (semTipo[info.tipoLink] || 0) + 1; continue; }
+      lidos++;
+      // 08/12 (pedido dele): só os anúncios COM complemento. O deles é texto livre: vale só com o número da unidade ("Casa 04", "ap 401"),
+      // não "Apartamento mobiliado" nem o número do prédio na rua ("2733" do Mirage Silva Jardim) — ver so-complemento.mjs
+      const cp = String(i.cp || '').trim() || doCofre(c).cp;
+      if (!temComplemento(cp) || ehNumeroDaRua(i.en, cp)) { semComp.push(`${c} ${i.t} (${cp || 'vazio'})`); continue; }
+      i.cp = detalhe.cp = cp;
       await writeFile(new URL(c + '.json', DIR), JSON.stringify(detalhe));
       imoveis.push(i);
       if (imoveis.length % 100 === 0) console.log(`… ${imoveis.length} imóveis lidos`);
@@ -128,12 +135,12 @@ async function trabalhador() {
 }
 await Promise.all([trabalhador(), trabalhador(), trabalhador()]);
 
-if (imoveis.length < Math.max(20, anterior * 0.8)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(20, anterior * 0.8)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'My Broker (mybroker.com.br, Curitiba, só prontos)', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
-console.log(`Estoque da My Broker: ${imoveis.length} imóveis prontos à venda em Curitiba (${lista.size} na busca sem os lançamentos, ${paginas} páginas, ${falhas} falhas).`);
+await writeFile(OUT, JSON.stringify({ fonte: 'My Broker (mybroker.com.br, Curitiba, só prontos)', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
+console.log(`Estoque da My Broker: ${imoveis.length} imóveis prontos à venda em Curitiba (${lista.size} na busca sem os lançamentos, ${paginas} páginas, ${falhas} falhas). Sem complemento (fora): ${semComp.length}.`);
 if (Object.keys(semTipo).length) console.log('Tipos fora da Carteira:', semTipo);
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
 console.log('Por tipo:', porTipo, '| com rua', imoveis.filter(i => i.en).length, '| com complemento', imoveis.filter(i => i.cp).length, '| com área da conta', imoveis.filter(i => i.aq > 0).length, '| sem preço', imoveis.filter(i => !i.p).length);

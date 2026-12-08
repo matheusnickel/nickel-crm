@@ -16,6 +16,7 @@
 // Pronto: fora "Em construção"/"Na planta", ano de construção no futuro e quem fala em lançamento, obra ou entrega futura.
 // Roda à mão: node scripts/habitec-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento } from './so-complemento.mjs';
 
 const SITE = 'https://habitec.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
@@ -49,7 +50,8 @@ const rotulos = (lista, mapa) => [...new Set(lista.map(x => mapa[norm(x)]).filte
 
 async function pega(url, tentativas = 3) {
   for (let t = 1; t <= tentativas; t++) {
-    try { const r = await fetch(url, HEAD); if (r.ok) return await r.text(); if (r.status === 404 || r.status === 410) return ''; } catch (e) {}
+    // 08/12: sem limite, uma página que o site deixou pendurada travou o robô por 45 min
+    try { const r = await fetch(url, { ...HEAD, signal: AbortSignal.timeout(30000) }); if (r.ok) return await r.text(); if (r.status === 404 || r.status === 410) return ''; } catch (e) {}
     await espera(2000 * t);
   }
   throw new Error('Habitec não respondeu: ' + url);
@@ -87,6 +89,22 @@ function doMapa(xml) {
     out.push({ ref: '', tipoSlug: s[1], bairroSlug: b, bairro: '', u: `${SITE}/imovel/${m[1]}`, c: s[3], q: 0, s: 0, bh: 0, v: 0, area: 0, p: 0, cond: 0, iptu: 0, ops: [] });
   }
   return out;
+}
+
+// complemento: o que vem depois da rua e número ("AP 702", "Casa 13", "Sobrado nº 19", "Bloco 3 ap 22", "273 andar3, ap303")
+// (usado pela página do imóvel e, desde 08/12, pelo endereço das páginas de lista dos bairros)
+function separa(rua) {
+  let en = rua, cp = '', bl = '';
+  const mr = rua.match(/^(.*?,\s*\d+[A-Za-z]?)\b\s*[-,/]?\s*(.+)$/);
+  if (mr) {
+    en = mr[1]; let x = mr[2].trim();
+    const b = x.match(/\b(?:bloco|bl\.?|torre)\s*([A-Za-z]?\d+[A-Za-z]?|[A-Za-z])\b/i); if (b) { bl = b[1]; x = x.replace(b[0], ' '); }
+    const ap = x.match(/\b(?:ap(?:to|t|artamento)?|unidade|un|casa|resid[êe]ncia|sobrados?|sob|sb|cobertura)\.?\s*:?\s*(?:n[º°o.]*\s*)?(\d+[A-Za-z]?)\b/i);
+    const so = x.replace(/^[\s:,/-]+/, '').replace(/^n[º°o.]+\s*/i, '').match(/^(\d+[A-Za-z]?)(?![º°\d])\b/); // só o número ("702", "41A"), não "3º andar"
+    const num = (en.match(/,\s*(\d+[A-Za-z]?)$/) || [])[1], v = (ap || so || [])[1] || '';
+    if (v && v !== num && !/^0+$/.test(v)) cp = v;
+  }
+  return { en, cp, bl };
 }
 
 // 2) a página do imóvel
@@ -140,17 +158,7 @@ function ficha(html, L) {
   const titulo = ent(ld.name || '');
   const ano = +car['Ano de construção'] || +me.yearBuilt || 0;
 
-  // complemento: o que vem depois da rua e número ("AP 702", "Casa 13", "Sobrado nº 19", "Bloco 3 ap 22", "273 andar3, ap303")
-  let en = rua, cp = '', bl = '';
-  const mr = rua.match(/^(.*?,\s*\d+[A-Za-z]?)\b\s*[-,/]?\s*(.+)$/);
-  if (mr) {
-    en = mr[1]; let x = mr[2].trim();
-    const b = x.match(/\b(?:bloco|bl\.?|torre)\s*([A-Za-z]?\d+[A-Za-z]?|[A-Za-z])\b/i); if (b) { bl = b[1]; x = x.replace(b[0], ' '); }
-    const ap = x.match(/\b(?:ap(?:to|t|artamento)?|unidade|un|casa|resid[êe]ncia|sobrados?|sob|sb|cobertura)\.?\s*:?\s*(?:n[º°o.]*\s*)?(\d+[A-Za-z]?)\b/i);
-    const so = x.replace(/^[\s:,/-]+/, '').replace(/^n[º°o.]+\s*/i, '').match(/^(\d+[A-Za-z]?)(?![º°\d])\b/); // só o número ("702", "41A"), não "3º andar"
-    const num = (en.match(/,\s*(\d+[A-Za-z]?)$/) || [])[1], v = (ap || so || [])[1] || '';
-    if (v && v !== num && !/^0+$/.test(v)) cp = v;
-  }
+  let { en, cp, bl } = separa(rua);
   if (!en) en = ent(ad.streetAddress || '').replace(/\s+,/g, ',');
 
   // obra: o texto fala em lançamento/obra/entrega, MENOS quando diz que está pronto ou a entrega prevista já passou
@@ -207,10 +215,27 @@ if (!mapas.length) throw new Error('Mapa do site da Habitec sem a lista de imóv
 for (const u of mapas) { for (const l of doMapa(await pega(u))) { lista.set(l.c, l); porBairro[l.bairroSlug] = (porBairro[l.bairroSlug] || 0) + 1; } await espera(500); }
 if (lista.size < 150) throw new Error('Lista de imóveis estranha: ' + lista.size);
 
+// 08/12: a página do imóvel do site novo não traz número nem complemento, mas as páginas de lista por bairro
+// (/venda/todos/curitiba/<bairro>?pagina=N) trazem o "endereco" de cada anúncio como a Habitec cadastrou: "Rua Mato Grosso, 80 - Ap 403 B".
+// (Em 08/12 só ~3% vinham com complemento, e todos já estavam guardados; serve para os que entrarem.) robots.txt: Allow / menos /api/.
+const DA_LISTA = new Map(); let pagsLista = 0;
+for (const b of [...new Set(APTO_BAIRROS.concat(CASA_BAIRROS))].map(b => b.replace(/_/g, '-'))) {
+  for (let pg = 1; pg <= 80; pg++) {
+    let h = ''; try { h = (await pega(`${SITE}/venda/todos/curitiba/${b}` + (pg > 1 ? `?pagina=${pg}` : ''))).replace(/\\"/g, '"'); } catch (e) { break; }
+    pagsLista++; let novos = 0;
+    for (const m of h.matchAll(/"codigo":"(\d+)","slug":"[^"]*","titulo":"[^"]*","endereco":"([^"]*)","condominioNome":(?:"([^"]*)"|null),"finalidade":"venda"/g)) {
+      if (!DA_LISTA.has(m[1])) novos++;
+      DA_LISTA.set(m[1], { end: ent(m[2]).replace(/\s+,/g, ',').trim(), e: ent(m[3] || '').trim() });
+    }
+    if (!novos || !new RegExp(`pagina=${pg + 1}\\b`).test(h)) break;
+    await espera(400);
+  }
+}
+
 await mkdir(DIR, { recursive: true });
 let anterior = 0; const ANT = new Map();
-try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.total || 0; a.imoveis.forEach(i => ANT.set(i.c, i)); } catch {}
-const imoveis = [], fora = {}; let falhas = 0, guardados = 0;
+try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; a.imoveis.forEach(i => ANT.set(i.c, i)); } catch {}
+const imoveis = [], fora = {}, doCofre = cofre('habitec'); let falhas = 0, guardados = 0, daLista = 0, lidos = 0; // lidos no site: mede se a importação veio inteira
 // o site novo mostra só a rua (sem número nem complemento): fica o da atualização anterior, se é o mesmo código na mesma rua
 function guardaEndereco(r, L) {
   const a = ANT.get(L.c); if (!a || r.i.cp || /,\s*\d/.test(r.i.en)) return;
@@ -230,6 +255,18 @@ async function trabalhador() {
       if (r.fora) { fora[r.fora] = (fora[r.fora] || 0) + 1; continue; }
       if (L.tipoSlug && !(APTO.test(L.tipo) || CASA.test(L.tipo))) { fora['tipo'] = (fora['tipo'] || 0) + 1; continue; }
       guardaEndereco(r, L);
+      // endereço da lista do bairro: vale quando traz o que a página não trouxe (número e/ou complemento)
+      const dl = DA_LISTA.get(L.c);
+      if (dl && dl.end) {
+        const x = separa(dl.end);
+        if ((x.cp && !r.i.cp) || (/,\s*\d/.test(x.en) && !/,\s*\d/.test(r.i.en))) { for (const k of ['en', 'cp', 'bl']) if (x[k]) { r.i[k] = x[k]; r.detalhe[k] = x[k]; } daLista++; }
+        if (dl.e && !r.i.e) { r.i.e = dl.e; r.detalhe.e = dl.e; }
+      }
+      lidos++;
+      // 08/12 (pedido dele): só os anúncios COM complemento (o do site, o da lista, o da atualização anterior ou o do cofre) — ver so-complemento.mjs
+      const cp = String(r.i.cp || '').trim() || doCofre(L.c).cp;
+      if (!temComplemento(cp)) { fora['sem complemento'] = (fora['sem complemento'] || 0) + 1; continue; }
+      r.i.cp = r.detalhe.cp = cp;
       // casa/sobrado que já estava: fica o tipo de antes (o site novo não diz mais se é de condomínio, e o título às vezes chama sobrado de casa)
       const tAnt = (ANT.get(L.c) || {}).t || '';
       if (/^(Casa|Sobrado)/.test(tAnt) && /^(Casa|Sobrado)/.test(r.i.t)) { r.i.t = tAnt; r.detalhe.t = tAnt; }
@@ -240,12 +277,12 @@ async function trabalhador() {
   }
 }
 await Promise.all([trabalhador(), trabalhador()]);
-if (imoveis.length < Math.max(100, anterior * 0.7)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(100, anterior * 0.7)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'Habitec Imóveis (habitec.com.br): apartamentos prontos em 8 bairros e casas e sobrados na região do Campo Comprido, Santa Quitéria e Portão, Santo Inácio e Vista Alegre', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
+await writeFile(OUT, JSON.stringify({ fonte: 'Habitec Imóveis (habitec.com.br): apartamentos prontos em 8 bairros e casas e sobrados na região do Campo Comprido, Santa Quitéria e Portão, Santo Inácio e Vista Alegre', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
-console.log(`Estoque da Habitec: ${imoveis.length} imóveis (${lista.size} na seleção, ${falhas} falhas, endereço guardado da anterior em ${guardados}). Fora:`, fora);
+console.log(`Estoque da Habitec: ${imoveis.length} imóveis (${lista.size} na seleção, ${falhas} falhas, endereço guardado da anterior em ${guardados}, da lista do bairro em ${daLista}; ${pagsLista} páginas de lista). Fora:`, fora);
 console.log('Por tipo:', porTipo, '| por bairro (lista):', porBairro);
 console.log('com número', imoveis.filter(i => /,\s*\d/.test(i.en)).length, '| com complemento', imoveis.filter(i => i.cp).length, '| com condomínio', imoveis.filter(i => i.e).length, '| sem foto', imoveis.filter(i => !i.f).length, '| sem área', imoveis.filter(i => !i.aq).length);

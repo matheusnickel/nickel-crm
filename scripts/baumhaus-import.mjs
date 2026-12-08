@@ -10,6 +10,7 @@
 // Fora: studio, kitnet, loft, flat, rural/chácara e sem preço. Lançamento/obra entra como "na planta" (ob 'p').
 // Roda à mão: node scripts/baumhaus-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento } from './so-complemento.mjs';
 
 const SITE = 'https://baumhaus.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
@@ -38,7 +39,7 @@ const COND = {
 
 async function pega(url, tentativas = 3) {
   for (let t = 1; t <= tentativas; t++) {
-    try { const r = await fetch(url, HEAD); if (r.ok) return await r.text(); if (r.status === 404 || r.status === 410) return ''; } catch (e) {}
+    try { const r = await fetch(url, { ...HEAD, signal: AbortSignal.timeout(30000) }); if (r.ok) return await r.text(); if (r.status === 404 || r.status === 410) return ''; } catch (e) {}
     await espera(2000 * t);
   }
   throw new Error('Baum Haus não respondeu: ' + url);
@@ -152,8 +153,8 @@ function ficha(tpl, u) {
 }
 
 await mkdir(DIR, { recursive: true });
-let anterior = 0; try { anterior = JSON.parse(await readFile(OUT, 'utf8')).total || 0; } catch {}
-const imoveis = [], fora = {}, cats = {}; let falhas = 0;
+let anterior = 0; try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
+const imoveis = [], fora = {}, cats = {}, doCofre = cofre('baumhaus'); let falhas = 0, lidos = 0; // lidos no site: mede se a importação veio inteira
 const fila = urls.slice(), vistos = new Set();
 async function trabalhador() {
   while (fila.length) {
@@ -164,7 +165,11 @@ async function trabalhador() {
       if (!r) { fora['sem dados'] = (fora['sem dados'] || 0) + 1; continue; }
       if (r.fora) { fora[r.fora] = (fora[r.fora] || 0) + 1; continue; }
       if (vistos.has(r.i.c)) continue; vistos.add(r.i.c);
-      cats[r.i.cat] = (cats[r.i.cat] || 0) + 1;
+      cats[r.i.cat] = (cats[r.i.cat] || 0) + 1; lidos++;
+      // 08/12 (pedido dele): só os anúncios COM complemento (o do site ou, vazio, o do cofre) — ver so-complemento.mjs
+      const cp = String(r.i.cp || '').trim() || doCofre(r.i.c).cp;
+      if (!temComplemento(cp)) { fora['sem complemento'] = (fora['sem complemento'] || 0) + 1; continue; }
+      r.i.cp = r.detalhe.cp = cp;
       await writeFile(new URL(arq(r.i.c) + '.json', DIR), JSON.stringify(r.detalhe));
       imoveis.push(r.i);
     } catch (e) { falhas++; }
@@ -172,13 +177,13 @@ async function trabalhador() {
   }
 }
 await Promise.all([trabalhador(), trabalhador()]);
-if (imoveis.length < Math.max(250, anterior * 0.7)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(250, anterior * 0.7)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 // código com só letras, números, _ e - (é o nome do arquivo do detalhe; a Carteira busca por i.c)
 
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'Baum Haus Imóveis (baumhaus.com.br): imóveis à venda em Curitiba', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
+await writeFile(OUT, JSON.stringify({ fonte: 'Baum Haus Imóveis (baumhaus.com.br): imóveis à venda em Curitiba', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
 console.log(`Estoque da Baum Haus: ${imoveis.length} imóveis (${urls.length} no sitemap, ${falhas} falhas). Fora:`, fora);
 console.log('Por tipo:', porTipo, '\nCategorias do site:', cats);

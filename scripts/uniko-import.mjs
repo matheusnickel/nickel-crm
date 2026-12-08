@@ -10,6 +10,7 @@
 // ("Breve lançamento" com R$ 0,10).
 // Roda à mão: node scripts/uniko-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento } from './so-complemento.mjs';
 
 const SITE = 'https://www.unikoimoveis.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
@@ -146,7 +147,7 @@ function ficha(t, c, L = {}) {
 await mkdir(DIR, { recursive: true });
 let anterior = 0; try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
 let lidos = 0; // lidos no site (antes de tirar os de 1 foto): é o que mede se a importação veio inteira
-const imoveis = [], fora = {}; let falhas = 0;
+const imoveis = [], fora = {}, doCofre = cofre('uniko'); let falhas = 0;
 // o que a lista já diz que fica de fora nem abre a página
 const fila = [...lista.values()].filter(o => {
   const motivo = TIPO[norm(o.Categoria)] === undefined ? 'categoria ' + o.Categoria : n(o.ValorVenda) < 1000 ? 'sem preço' : '';
@@ -164,6 +165,10 @@ async function trabalhador() {
       lidos++;
       // 05/12 (pedido dele): anúncio com 1 foto só (o site da Úniko só tem a capa) ou nenhuma não entra na Carteira
       if ((r.detalhe.fotos || []).length <= 1) { fora['1 foto ou nenhuma'] = (fora['1 foto ou nenhuma'] || 0) + 1; continue; }
+      // 08/12 (pedido dele): só os anúncios COM complemento (o do site ou, vazio, o do cofre) — ver so-complemento.mjs
+      const cp = String(r.i.cp || '').trim() || doCofre(c).cp;
+      if (!temComplemento(cp)) { fora['sem complemento'] = (fora['sem complemento'] || 0) + 1; continue; }
+      r.i.cp = r.detalhe.cp = cp;
       await writeFile(new URL(c + '.json', DIR), JSON.stringify(r.detalhe));
       imoveis.push(r.i);
     } catch (e) { falhas++; }

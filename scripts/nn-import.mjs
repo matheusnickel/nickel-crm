@@ -11,6 +11,7 @@
 // Área: só a "Área Privativa" da ficha (casa: é a construída). "Área Total" nunca entra na conta (na casa às vezes é o
 // terreno, às vezes não: não dá para saber). Terreno usa a área total. Roda à mão: node scripts/nn-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
+import { cofre, temComplemento } from './so-complemento.mjs';
 
 const SITE = 'https://nnassessoriaimobiliaria.com.br';
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
@@ -121,8 +122,8 @@ if (lista.size < 80) throw new Error('Lista de imóveis estranha: ' + lista.size
 
 // 2) a ficha de cada um
 await mkdir(DIR, { recursive: true });
-let anterior = 0; try { anterior = JSON.parse(await readFile(OUT, 'utf8')).total || 0; } catch {}
-const imoveis = [], semTipo = {}, fora = {}; let falhas = 0;
+let anterior = 0; try { const a = JSON.parse(await readFile(OUT, 'utf8')); anterior = a.noSite || a.total || 0; } catch {}
+const imoveis = [], semTipo = {}, fora = {}, doCofre = cofre('nn'); let falhas = 0, lidos = 0; // lidos no site: mede se a importação veio inteira
 const fila = [...lista];
 async function trabalhador() {
   while (fila.length) {
@@ -134,6 +135,12 @@ async function trabalhador() {
       if (!r) { fora['sem dados'] = (fora['sem dados'] || 0) + 1; continue; }
       if (r.fora) { fora[r.fora] = (fora[r.fora] || 0) + 1; continue; }
       if (!r.i.t) { semTipo[r.i.cat] = (semTipo[r.i.cat] || 0) + 1; continue; }
+      lidos++;
+      // 08/12 (pedido dele): só os anúncios COM complemento. Em 08/12 o site da NN não publica complemento em nenhum anúncio (o cadastro
+      // do Vista vem sem o campo), então a NN fica com 0 e some dos botões, como a Corretare; se um dia publicar, entra sozinho.
+      const cp = String(r.i.cp || '').trim() || doCofre(c).cp;
+      if (!temComplemento(cp)) { fora['sem complemento'] = (fora['sem complemento'] || 0) + 1; continue; }
+      r.i.cp = r.detalhe.cp = cp;
       await writeFile(new URL(c + '.json', DIR), JSON.stringify(r.detalhe));
       imoveis.push(r.i);
     } catch (e) { falhas++; }
@@ -141,11 +148,11 @@ async function trabalhador() {
   }
 }
 await Promise.all([trabalhador(), trabalhador(), trabalhador()]);
-if (imoveis.length < Math.max(40, anterior * 0.8)) throw new Error(`Importação incompleta: ${imoveis.length} (antes ${anterior}), falhas ${falhas}`);
+if (lidos < Math.max(40, anterior * 0.8)) throw new Error(`Importação incompleta: ${lidos} lidos no site (antes ${anterior}), falhas ${falhas}`);
 const ativos = new Set(imoveis.map(i => i.c));
 for (const f of await readdir(DIR)) if (f.endsWith('.json') && !ativos.has(f.replace('.json', ''))) await unlink(new URL(f, DIR));
 imoveis.sort((a, b) => b.p - a.p);
-await writeFile(OUT, JSON.stringify({ fonte: 'NN Assessoria Imobiliária (nnassessoriaimobiliaria.com.br, só prontos)', atualizadoEm: new Date().toISOString(), total: imoveis.length, imoveis }));
+await writeFile(OUT, JSON.stringify({ fonte: 'NN Assessoria Imobiliária (nnassessoriaimobiliaria.com.br, só prontos)', atualizadoEm: new Date().toISOString(), total: imoveis.length, noSite: lidos, imoveis }));
 const porTipo = {}; imoveis.forEach(i => { porTipo[i.t] = (porTipo[i.t] || 0) + 1; });
 console.log(`Estoque da NN: ${imoveis.length} imóveis prontos à venda (${lista.size} no site, ${falhas} falhas). Fora:`, fora, Object.keys(semTipo).length ? '| tipos fora: ' + JSON.stringify(semTipo) : '');
 console.log('Por tipo:', porTipo, '| com rua', imoveis.filter(i => i.en).length, '| com área da conta', imoveis.filter(i => i.aq > 0).length, '| sem foto', imoveis.filter(i => !i.f).length);
