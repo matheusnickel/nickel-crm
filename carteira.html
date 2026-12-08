@@ -714,7 +714,8 @@ button.pcs:hover{border-color:var(--tq)}
 /* 02/12: entrada em dois passos (perfil, depois senha) */
 #lg-p1,#lg-p2{display:flex;flex-direction:column;gap:12px}
 .lg-tit{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.lg-perfis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lg-perfis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} /* 08/12: 4 perfis (com o Hary) = 2 × 2 */
+.lg-perfil small:empty::after{content:'\00a0'}
 .lg-perfil{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 8px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line2);transition:border-color .15s,box-shadow .15s,transform .15s}
 .lg-perfil:hover,.lg-perfil:focus-visible{border-color:var(--tq);box-shadow:0 12px 26px -16px rgba(40,42,46,.45);transform:translateY(-2px)}
 .lg-av{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:300;color:#fff;margin-bottom:8px;flex:none}
@@ -726,8 +727,8 @@ button.pcs:hover{border-color:var(--tq)}
 .j8c .cpl.capa.so{grid-column:1 / -1}
 
 /* AGENDA (25/11): calendário estilo iPhone — o mês em cima, os compromissos do dia embaixo (no computador, lado a lado) */
-:root{--agm:#e0662c;--agg:#3f8c84;--agf:#7a62c9}
-:root[data-tema="original"]{--agm:#ff7a3d;--agg:#3ddc97;--agf:#b49bff}
+:root{--agm:#e0662c;--agg:#3f8c84;--agf:#7a62c9;--agh:#3a7bc8}
+:root[data-tema="original"]{--agm:#ff7a3d;--agg:#3ddc97;--agf:#b49bff;--agh:#6aa8ff}
 .ag-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .ag-mes{font-size:26px;font-weight:300;letter-spacing:.01em;margin-right:auto;text-transform:capitalize}
 .ag-mes b{font-weight:600}
@@ -750,7 +751,7 @@ button.pcs:hover{border-color:var(--tq)}
 .ag-dia.sel.hoje .n{background:var(--or);color:#fff}
 .ag-dia .pts{display:flex;gap:3px;height:6px}
 .ag-dia .pts i{width:6px;height:6px;border-radius:50%}
-.ag-m{background:var(--agm)}.ag-g{background:var(--agg)}.ag-f{background:var(--agf)}
+.ag-m{background:var(--agm)}.ag-g{background:var(--agg)}.ag-f{background:var(--agf)}.ag-h{background:var(--agh)}
 /* OFERTA ATIVA (02/12) */
 .oa-listas{margin-top:18px}.chip.oa-nova{border-style:dashed}.chip .oa-ddd{font-size:11px;opacity:.6;margin-left:6px;font-weight:400}
 .oa-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
@@ -1111,7 +1112,11 @@ const PERFIS = {
   gabriel: { nome: 'Gabriel Gomes', usuarios: ['gabriel', 'gabriel gomes'], hash: '3dfd4b8e3b3b827fa5d9fdeea1b01a06943b0eb934ca18fc5f875f81e52642aa', master: true, estoques: null, col: 'carteira_clientes_gabriel',
     corretor: { nome: 'GABRIEL GOMES', cargo: 'Corretor de Imóveis', creci: 'CRECI-PR F55340' /* 23/11: sem WhatsApp e Instagram, pedido do Matheus */ } },
   felipe: { nome: 'Felipe Moreira', usuarios: ['felipe', 'felipe moreira'], hash: 'ba9f36c449a262653d632ea1cefbd90a062af02d7b5d3620a260515ee23896a6' /* senha trocada em 20/11 */, master: false, estoques: null /* desde 16/11 à noite: todas as imobiliárias (antes só J8) */, col: 'carteira_clientes_felipe',
-    corretor: { nome: 'FELIPE MOREIRA' } }
+    corretor: { nome: 'FELIPE MOREIRA' } },
+  // 08/12 (pedido do Matheus): Hary = igual ao Felipe (carteira própria, todas as imobiliárias, sem complemento, Oferta,
+  // Imóveis, Locação, Nickel), SEM Parecer e SEM Agenda, e SEM SENHA: tocou no nome, entrou (hash vazio)
+  hary: { nome: 'Hary', usuarios: ['hary', 'hari'], hash: '', semSenha: true, master: false, estoques: null, col: 'carteira_clientes_hary',
+    corretor: { nome: 'HARY' }, semAbas: ['pareceres', 'agenda'] }
 };
 const LS_AUTH = 'carteira_auth';
 // sessão guardada no aparelho: o id do perfil (o "true" de antes de 16/11 era o login do Matheus)
@@ -1978,7 +1983,7 @@ function registrarContatoJ8(cliId, d, lk) {
 // Quando o cliente abre, a página anota a hora no próprio link (vistos/ultimaVez) e a Carteira mostra "abriu" no envio,
 // na lista de clientes e na triagem. Aberturas no aparelho de quem está logado na Carteira não contam (prévia).
 const COLL = PERFIL.col.replace('clientes', 'links') + (TESTE ? '_TESTE_CLAUDE' : '');
-const LK_PERFIL = { matheus: 'm', felipe: 'f', gabriel: 'g' }; // 1ª letra do id = de quem é o link (a página escolhe a coleção por ela)
+const LK_PERFIL = { matheus: 'm', felipe: 'f', gabriel: 'g', hary: 'h' }; // 1ª letra do id = de quem é o link (a página escolhe a coleção por ela)
 const LINKS = new Map(); // id do link -> { vistos: [ISO...], ultimaVez, titulo } (só os abertos nos últimos LINK_DIAS)
 const LINK_DIAS = 60;
 // o mesmo hash do scripts/previas.mjs (cyrb53): "j8:78585" -> nome do arquivo da prévia do WhatsApp
@@ -5426,6 +5431,7 @@ document.addEventListener('input', e => { if (e.target.id === 'pr-q') { pr.q = e
 function go(tab) {
   if (tab === 'donos' && !SO_MEU) tab = 'clientes'; // Proprietários: só no perfil do Matheus
   if (tab === 'voz' && !MASTER) tab = 'clientes'; // perguntar por voz: só Matheus e Gabriel (23/11, pedido do Matheus)
+  if ((PERFIL.semAbas || []).includes(tab)) tab = 'clientes'; // Hary: sem Parecer e sem Agenda
   ui.tab = tab;
   ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz', 'donos'].forEach(t => $('#v-' + t) && $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' ? 'imoveis' : tab)));
   if (tab === 'metricas') renderMetricas();
@@ -5861,7 +5867,7 @@ function typeahead(input, dd, opts) {
 // Observação opcional em todos. Firebase: carteira_agenda (um documento por compromisso); lê só o mês que está na tela.
 const AG_COL = 'carteira_agenda' + (TESTE ? '_TESTE_CLAUDE' : '');
 const AG_TIPOS = { capt: 'Visita de angariação', venda: 'Visita de venda', rp: 'Reunião particular', rn: 'Reunião Nickel Imóveis' };
-const AG_COR = { matheus: 'ag-m', gabriel: 'ag-g', felipe: 'ag-f' };
+const AG_COR = { matheus: 'ag-m', gabriel: 'ag-g', felipe: 'ag-f', hary: 'ag-h' };
 const AG_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AG_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const ag = { mes: hojeISO().slice(0, 7), dia: hojeISO(), quem: '', ev: new Map(lsGet('carteira_agenda_cache' + (TESTE ? '_t' : ''), []).map(e => [e.id, e])), lidos: new Set(), f: null };
@@ -5906,7 +5912,7 @@ function renderAgenda() {
   const el = $('#ag-cal'); if (!el) return;
   const [y, m] = ag.mes.split('-').map(Number), hoje = hojeISO();
   $('#ag-mes').innerHTML = `<b>${AG_MESES[m - 1]}</b> ${y}`;
-  $('#ag-quem').innerHTML = [['', 'Todos'], ...Object.keys(PERFIS).map(p => [p, agNome(p)])].map(([k, l]) => `<button class="chip${ag.quem === k ? ' on' : ''}" data-act="ag-quem" data-v="${k}">${k ? `<i class="${AG_COR[k]}"></i>` : ''}${esc(l)}</button>`).join('');
+  $('#ag-quem').innerHTML = [['', 'Todos'], ...Object.keys(PERFIS).filter(p => !(PERFIS[p].semAbas || []).includes('agenda')).map(p => [p, agNome(p)])].map(([k, l]) => `<button class="chip${ag.quem === k ? ' on' : ''}" data-act="ag-quem" data-v="${k}">${k ? `<i class="${AG_COR[k]}"></i>` : ''}${esc(l)}</button>`).join('');
   const ini = new Date(y, m - 1, 1), comeco = new Date(y, m - 1, 1 - ini.getDay()), ultimo = new Date(y, m, 0), semanas = Math.ceil((ini.getDay() + ultimo.getDate()) / 7);
   let g = '';
   for (let k = 0; k < semanas * 7; k++) {
@@ -6631,7 +6637,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-07b';
+const VERSAO = '2026-12-08a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
@@ -6661,7 +6667,13 @@ function startApp() {
   loadEstoques();
 }
 // os nomes na tela de entrada, na ordem dele; o último que entrou neste aparelho já vem marcado
-const LG_ORDEM = ['matheus', 'gabriel', 'felipe'];
+const LG_ORDEM = ['matheus', 'gabriel', 'felipe', 'hary'];
+// entra direto (perfil sem senha: Hary) ou pela senha; o perfil decide a coleção e o estoque logo na carga da página: recarrega
+function lgEntra(id) {
+  lsSet(LS_AUTH, { p: id, h: PERFIS[id].hash.slice(0, 12) }); lsSet('carteira_ultimo_login', id);
+  if (PERFIS[id].master) lsSet(LS_MASTER, { p: id, h: PERFIS[id].hash.slice(0, 12) }); else { try { localStorage.removeItem(LS_MASTER); } catch (er) {} }
+  location.reload();
+}
 let lgId = lsGet('carteira_ultimo_login', '');
 // 02/12 (pedido dele): 1º passo, os três perfis (a inicial na cor de cada um, como na Agenda); 2º passo, só a senha do escolhido
 function renderLgNomes() {
@@ -6674,7 +6686,7 @@ function lgPasso(id) {
   $('#lg-user').value = p2 ? PERFIS[lgId].nome : '';
   if (p2) { $('#lg-quem').innerHTML = `<span class="lg-av ${AG_COR[lgId] || ''}">${esc(PERFIS[lgId].nome.charAt(0))}</span><div><b>${esc(PERFIS[lgId].nome)}</b><small>Digite sua senha</small></div>`; setTimeout(() => $('#lg-pass').focus(), 30); }
 }
-$('#lg-nomes').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) lgPasso(b.dataset.lg); });
+$('#lg-nomes').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (!b) return; if (PERFIS[b.dataset.lg] && PERFIS[b.dataset.lg].semSenha) lgEntra(b.dataset.lg); else lgPasso(b.dataset.lg); });
 $('#lg-volta').addEventListener('click', () => lgPasso(''));
 $('#lg-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -6682,12 +6694,7 @@ $('#lg-form').addEventListener('submit', async e => {
   if (!id) { $('#lg-err').textContent = 'Toque no seu nome.'; return; }
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('carteira-nickel:' + $('#lg-pass').value));
   const ok = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === PERFIS[id].hash;
-  // o perfil decide a coleção e o estoque logo na carga da página: entra recarregando
-  if (ok) {
-    lsSet(LS_AUTH, { p: id, h: PERFIS[id].hash.slice(0, 12) }); lsSet('carteira_ultimo_login', id);
-    if (PERFIS[id].master) lsSet(LS_MASTER, { p: id, h: PERFIS[id].hash.slice(0, 12) }); else { try { localStorage.removeItem(LS_MASTER); } catch (er) {} }
-    location.reload();
-  }
+  if (ok) lgEntra(id);
   else { $('#lg-err').textContent = 'Senha incorreta.'; $('#lg-pass').select(); }
 });
 renderLgNomes();
@@ -6696,6 +6703,7 @@ if (TESTE) $('#teste-bar').classList.remove('hidden');
 document.documentElement.classList.toggle('perfil-corretor', !MASTER);
 if (!MASTER) document.querySelectorAll('.vztop, .vzfab, #v-voz > *, #vz-ov > *').forEach(x => x.remove()); // sem o botão de voz no login do Felipe
 if (!SO_MEU) document.querySelectorAll('.so-meu').forEach(x => x.remove()); // aba Proprietários: só o Matheus, entrando como ele mesmo
+(PERFIL.semAbas || []).forEach(t => document.querySelectorAll(`[data-tab="${t}"]`).forEach(x => x.remove())); // Hary: sem Parecer e sem Agenda
 $('.top .avatar').textContent = PERFIL.nome.charAt(0);
 // troca de perfil (só para quem entrou como master): os perfis no menu e, vendo outro perfil, a faixa para voltar ao seu
 if (MASTER_ORIGEM) {
