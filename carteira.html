@@ -2538,10 +2538,26 @@ function j8Card(i, c) {
       <button class="bk ghost msgl" data-act="j8-msgl" data-c="${esc(i.k)}" data-cli="${c ? esc(c.id) : ''}">${ICON_MSG}Descritivo link</button>
       <button class="bk ghost fts${fotosProntas.has(i.k) ? ' ready' : ''}" data-act="j8-fotos" data-c="${esc(i.k)}">${ICON_DL}${fotosProntas.has(i.k) ? `Salvar ${fotosProntas.get(i.k).length} fotos` : 'Baixar fotos'}</button>
       ${EST[i.src].proprio ? `<button class="go" data-act="nk-abrir" data-id="${esc(i.c)}">Ver cadastro</button>` : `<a class="go" href="${esc(i.u)}" target="_blank" rel="noopener">Acessar imóvel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`}
-    </div>${!c && ehNovo(i) ? paraQuem(i) : ''}${ui.capaDe === i.k ? escolheCapa(i) : ''}</div>`;
+    </div>${c ? '' : ui.tab === 'imoveis' ? paraQuem(i, ehNovo(i)) : ehNovo(i) ? paraQuem(i, true) : ''}${ui.capaDe === i.k ? escolheCapa(i) : ''}</div>`;
+}
+// 09/12 (pedido dele): na aba Imóveis TODO imóvel (não só os novos) mostra os clientes ativos que combinam com ele;
+// quem ainda não recebeu vem em botão (abre a ficha), quem já recebeu fica numa linha à parte. Locação não entra.
+const PQ_MAX = 10;
+function clientesDoImovel(i) {
+  const nome = c => `<button data-act="ficha" data-id="${c.id}"><span class="np">${esc(nomeProprio(c.nome))}</span><small class="pill et-${c.etapa}">${ETAPA[c.etapa][2]}</small></button>`;
+  const l = clientes.filter(c => c.status === 'ativo' && j8Score(c, i) >= 0)
+    .sort((a, b) => (ET_PRIO.indexOf(a.etapa) - ET_PRIO.indexOf(b.etapa)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const ativos = l.filter(c => !emStandby(c)), falta = ativos.filter(c => !envioDe(c, i)), rec = ativos.filter(c => envioDe(c, i)), standby = l.filter(emStandby);
+  const lista = (xs, n) => xs.slice(0, n).map(c => esc(nomeProprio(firstName(c.nome)))).join(', ') + (xs.length > n ? ` e mais ${xs.length - n}` : '');
+  const r = rec.length ? `<small class="pq-st">✓ Já ${plural(rec.length, 'recebeu', 'receberam')}: ${lista(rec, 6)}</small>` : '';
+  const st = standby.length ? `<small class="pq-st">+ ${standby.length} em standby: ${lista(standby, 4)}</small>` : '';
+  const corpo = falta.length ? `<div class="pq-l">${falta.slice(0, PQ_MAX).map(nome).join('')}${falta.length > PQ_MAX ? `<small class="pq-st">e mais ${falta.length - PQ_MAX}</small>` : ''}</div>`
+    : `<p class="pq-v">${ativos.length ? 'Todos os clientes com esse perfil já receberam.' : 'Nenhum cliente ativo com esse perfil.'}</p>`;
+  return `<div class="pq"><span class="pq-t">Clientes para este imóvel${ativos.length ? ` · ${ativos.length}` : ''}${falta.length && rec.length ? ` (${falta.length} ainda não ${plural(falta.length, 'recebeu', 'receberam')})` : ''}</span>${corpo}${r}${st}</div>`;
 }
 // na aba Imóveis, embaixo de cada imóvel novo: os clientes com esse perfil que ainda não receberam (tocar abre a ficha)
-function paraQuem(i) {
+function paraQuem(i, novo = true) {
+  if (!novo) return clientesDoImovel(i);
   const { ativos, standby } = quemQuer(i);
   const nome = c => `<button data-act="pq-ficha" data-id="${c.id}"><span class="np">${esc(nomeProprio(c.nome))}</span><small class="pill et-${c.etapa}">${ETAPA[c.etapa][2]}</small></button>`;
   const st = standby.length ? `<small class="pq-st">+ ${standby.length} em standby: ${standby.slice(0, 4).map(c => esc(nomeProprio(firstName(c.nome)))).join(', ')}${standby.length > 4 ? '…' : ''}</small>` : '';
@@ -6641,7 +6657,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-08b';
+const VERSAO = '2026-12-09a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
