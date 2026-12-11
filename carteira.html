@@ -2524,7 +2524,9 @@ function j8Card(i, c) {
         const m = e && fonteAtual() === 'novos' && String(e.data).length >= 16 ? minutosDesde(e.data) : Infinity;
         const sai = m < SEGURA_MIN ? ` · sai dos Novos em ${Math.max(1, Math.ceil(SEGURA_MIN - m))} min` : '';
         return e ? `<div class="env8">✓ Enviado para ${esc(nomeProprio(firstName(c.nome)))} em ${fmtShort(e.data)}${por}${sai}</div>` : '';
-      })()}${(i.irmaos || []).length ? `<div class="dupl">Também anunciado ${listaPt([...new Set(i.irmaos.map(k => IMOVEL.get(k)).filter(Boolean).map(x => 'na ' + EST[x.src].nome))])}</div>` : ''}${selos.length || ehNovo(i) ? `<div class="selos">${ehNovo(i) ? `<span class="nv">Novo · ${entrouTxt(i)}</span>` : ''}${selos.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
+      })()}${(() => { // 10/12: sem citar a própria imobiliária ("Também anunciado na A. Gonçalves e na Nickel" no anúncio da Nickel)
+        const ns = [...new Set((i.irmaos || []).filter(k => k !== i.k).map(k => IMOVEL.get(k)).filter(x => x && x.src !== i.src).map(x => 'na ' + EST[x.src].nome))];
+        return ns.length ? `<div class="dupl">Também anunciado ${listaPt(ns)}</div>` : ''; })()}${selos.length || ehNovo(i) ? `<div class="selos">${ehNovo(i) ? `<span class="nv">Novo · ${entrouTxt(i)}</span>` : ''}${selos.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
         <div class="pr">${!i.p ? 'Preço sob consulta' : ehLocacao(i) ? 'R$ ' + Math.round(i.p).toLocaleString('pt-BR') + '/mês' : fmtValor(i.p)}${c && COM_M2.has(c.id) && i.p && i.a && !ehLocacao(i) ? `<small class="m2">R$ ${Math.round(i.p / i.a).toLocaleString('pt-BR')}/m² privativo</small>` : ''}</div></div>
     </div>
     <div class="j8act">
@@ -6657,7 +6659,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-09a';
+const VERSAO = '2026-12-10a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
