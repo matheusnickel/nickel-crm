@@ -3650,7 +3650,7 @@ document.addEventListener('change', async e => {
 const NK_COL = 'nickel_imoveis' + (TESTE ? '_TESTE_CLAUDE' : ''), NK_FOTOS = 'nickel_fotos' + (TESTE ? '_TESTE_CLAUDE' : '');
 const NK_STATUS = { pendente: ['Aguardando validação', 'pend'], ativo: ['Publicado', 'ativo'], pausado: ['Pausado', 'paus'], vendido: ['Vendido', 'vend'] };
 const NK_ITENS = DIF_IMOVEL.concat(['Lavabo', 'Área de serviço', 'Despensa', 'Sala de estar', 'Sala de jantar', 'Copa/cozinha', 'Cozinha planejada', 'Dependência de empregada', 'Banheira', 'Vista panorâmica']);
-const NK_COND = DIF_COND.concat(['Elevador', 'Guarita', 'Gerador', 'Coworking', 'Quadra de areia', 'Bicicletário', 'Espaço kids']);
+const NK_COND = DIF_COND.concat(['Portaria remota', 'Elevador', 'Guarita', 'Gerador', 'Coworking', 'Quadra de areia', 'Bicicletário', 'Espaço kids']); // 10/12: Portaria remota (pedido dele)
 let NICKEL = [];             // todos os cadastros (inclusive pendentes, pausados e vendidos)
 let nkPrevias = new Set();   // imóveis Nickel que já têm prévia do WhatsApp (i/nickel.json, gerado por scripts/previas.mjs)
 let nk = null;               // cadastro aberto
@@ -6659,7 +6659,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-10a';
+const VERSAO = '2026-12-10b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
