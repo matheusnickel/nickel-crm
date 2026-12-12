@@ -2475,7 +2475,7 @@ function descritivoPartes(d) {
   const abre = grupo === 'Apartamento' && d.apa === 1 ? 'Um apartamento por andar, com ' : `${tipo} com `;
   const linha = partes.length ? (abre + listaPt(partes) + '.').replace(/,\.$/, '.') : '';
   const valor = `${ehLocacao(d) ? 'Valor do aluguel' : 'Valor de venda'}: ${d.p ? 'R$ ' + Math.round(d.p).toLocaleString('pt-BR') : 'sob consulta'}`;
-  const pergunta = `${fem ? 'Essa' : 'Esse'} ${nome} está dentro do que você está buscando?`;
+  const pergunta = `${fem ? 'A' : 'O'} ${nome} está dentro do que você está buscando?`; // 12/12 (pedido dele): "A casa", "O apartamento" (era "Essa casa")
   return [titulo, linha, d.mob ? 'Totalmente mobiliado.' : '', valor, pergunta];
 }
 function copiarTexto(txt) {
@@ -6659,7 +6659,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-10b';
+const VERSAO = '2026-12-12a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
