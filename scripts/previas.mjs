@@ -128,6 +128,10 @@ try {
     let html = previa('nickel', i); if (!html) continue;
     html = img ? html.replace(/<meta property="og:image"[\s\S]*?summary_large_image">\n?/, '') .replace('<script>', `<meta property="og:image" content="${img}">\n<meta name="twitter:card" content="summary_large_image">\n<script>`) : html;
     await writeFile(new URL(nome + '.html', DIR), html);
+    // 12/12 (pedido dele): os links que ele já mandou do anúncio da imobiliária (ex.: Sis3 do Campos do Jordão) mostram a
+    // prévia da Nickel: a prévia de cada anúncio do "igual" vira a da Nickel (o link em si já abre a Nickel: o documento
+    // do link é trocado na nuvem). O que já está numa conversa o WhatsApp não muda (a foto fica guardada na mensagem).
+    for (const ig of [].concat(o.igual || [])) if (/^[a-z0-9-]+:\S+$/.test(ig)) await writeFile(new URL(previaId(ig) + '.html', DIR), html);
     comPrevia.push(id);
   }
   await writeFile(new URL('nickel.json', DIR), JSON.stringify(comPrevia));
