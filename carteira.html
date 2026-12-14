@@ -1493,6 +1493,9 @@ function updateSync() {
 }
 
 // ── ESTADO DA TELA ──
+// 13/12, pedido dele: abas que saíram de cima para não poluir ("se eu quiser usar um dia, eu falo"). O código delas continua;
+// para voltar, é só tirar daqui. Os imóveis da Nickel continuam na aba Imóveis e nos cartões.
+const ABAS_GUARDADAS = ['metricas', 'nickel'];
 const ui = {
   tab: 'clientes',
   i: { q: '', fonte: 'todas', tipo: '', quartos: 0, vagas: 0, vmin: 0, vmax: 0, amin: 0, amax: 0, ordem: 'maior', n: 20, mais: false, novos: false, op: [] }, // aba Imóveis (novos = só os que entraram nos últimos 30 dias)
@@ -5465,6 +5468,7 @@ function go(tab) {
   if (tab === 'donos' && !SO_MEU) tab = 'clientes'; // Proprietários: só no perfil do Matheus
   if (tab === 'voz' && !MASTER) tab = 'clientes'; // perguntar por voz: só Matheus e Gabriel (23/11, pedido do Matheus)
   if ((PERFIL.semAbas || []).includes(tab)) tab = 'clientes'; // Hary: sem Parecer e sem Agenda
+  if (ABAS_GUARDADAS.includes(tab)) tab = 'clientes';
   ui.tab = tab;
   ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz', 'donos'].forEach(t => $('#v-' + t) && $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' || tab === 'retrofit' ? 'imoveis' : tab)));
   if (tab === 'metricas') renderMetricas();
@@ -6670,7 +6674,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-13a';
+const VERSAO = '2026-12-13b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
@@ -6737,6 +6741,7 @@ document.documentElement.classList.toggle('perfil-corretor', !MASTER);
 if (!MASTER) document.querySelectorAll('.vztop, .vzfab, #v-voz > *, #vz-ov > *').forEach(x => x.remove()); // sem o botão de voz no login do Felipe
 if (!SO_MEU) document.querySelectorAll('.so-meu').forEach(x => x.remove()); // aba Proprietários: só o Matheus, entrando como ele mesmo
 (PERFIL.semAbas || []).forEach(t => document.querySelectorAll(`[data-tab="${t}"]`).forEach(x => x.remove())); // Hary: sem Parecer e sem Agenda
+ABAS_GUARDADAS.forEach(t => document.querySelectorAll(`[data-tab="${t}"]`).forEach(x => x.remove()));
 $('.top .avatar').textContent = PERFIL.nome.charAt(0);
 // troca de perfil (só para quem entrou como master): os perfis no menu e, vendo outro perfil, a faixa para voltar ao seu
 if (MASTER_ORIGEM) {
