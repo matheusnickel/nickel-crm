@@ -15,6 +15,10 @@ const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-
 const OUT = new URL('../dados/mybroker.json', import.meta.url);
 const DIR = new URL('../dados/mybroker/', import.meta.url);
 
+// 14/12 (pedido dele): exceções — entram mesmo sem o número da unidade no complemento. Só os códigos que ele mandar.
+//  364010: casa em condomínio mobiliada no Campo Comprido (complemento deles: "Apartamento mobiliado")
+const SEMPRE = new Set(['364010']);
+
 const espera = ms => new Promise(s => setTimeout(s, ms));
 const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const norm = s => slug(s).replace(/-/g, ' ');
@@ -124,8 +128,9 @@ async function trabalhador() {
       // 08/12 (pedido dele): só os anúncios COM complemento. O deles é texto livre: vale só com o número da unidade ("Casa 04", "ap 401"),
       // não "Apartamento mobiliado" nem o número do prédio na rua ("2733" do Mirage Silva Jardim) — ver so-complemento.mjs
       const cp = String(i.cp || '').trim() || doCofre(c).cp;
-      if (!temComplemento(cp) || ehNumeroDaRua(i.en, cp)) { semComp.push(`${c} ${i.t} (${cp || 'vazio'})`); continue; }
-      i.cp = detalhe.cp = cp;
+      const vale = temComplemento(cp) && !ehNumeroDaRua(i.en, cp);
+      if (!vale && !SEMPRE.has(c)) { semComp.push(`${c} ${i.t} (${cp || 'vazio'})`); continue; }
+      i.cp = detalhe.cp = vale ? cp : ''; // exceção sem unidade: não mostra o texto solto deles como complemento
       await writeFile(new URL(c + '.json', DIR), JSON.stringify(detalhe));
       imoveis.push(i);
       if (imoveis.length % 100 === 0) console.log(`… ${imoveis.length} imóveis lidos`);
