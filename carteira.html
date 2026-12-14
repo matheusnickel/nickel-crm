@@ -193,6 +193,11 @@ input:focus,textarea:focus{border-color:var(--tq);box-shadow:0 0 0 4px rgba(124,
 .ctt{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 10px;border-radius:8px;font-size:12.5px;font-weight:600}
 .ctt.ok{background:var(--okbg);color:var(--ok)}
 .ctt.warn{background:var(--warnbg);color:var(--warn)}
+.fup{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;padding:3px 9px;border-radius:6px;background:var(--or);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.fup::before{content:'';width:5px;height:5px;background:#fff;transform:rotate(45deg)}
+.fup.velho{background:var(--warnbg);color:var(--warn)}.fup.velho::before{background:var(--warn)}
+.kcard .fup{margin-top:2px}.crow .nm .fup{margin-left:8px;vertical-align:middle}
+.ffup{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}.ffup .link{font-size:13px}
 .ctt.or{background:var(--bg);color:var(--text2)}
 .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
 .pill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:2px 9px;border-radius:99px;vertical-align:middle;margin-left:8px}
@@ -1257,6 +1262,12 @@ function daysSince(iso) {
 }
 const fmtDate = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
 const fmtShort = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
+// tarja do último follow-up (14/12): "Follow 14/12 · hoje" / "· há 5 dias"
+function followTag(c) {
+  if (!c.follow) return '';
+  const d = Math.round((new Date(hojeISO() + 'T12:00') - new Date(c.follow + 'T12:00')) / 864e5);
+  return `<span class="fup${d > 7 ? ' velho' : ''}">Follow ${fmtShort(c.follow)} · ${d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias'}</span>`;
+}
 const haDias = n => n <= 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${n} dias`;
 // "R$ 2,5 mi a R$ 3 mi" · "a partir de R$ 2,5 mi" · "até R$ 3 mi" (completo: "de R$ 2.500.000 a R$ 3.000.000")
 function faixaValor(c, completo) {
@@ -1350,6 +1361,8 @@ function cleanClient(o) {
     retomar: st && /^\d{4}-\d{2}-\d{2}$/.test(o.retomar || '') ? o.retomar : '',
     motivoSt: st ? String(o.motivoSt || '') : '',
     revisadoEm: String(o.revisadoEm || ''),
+    // 14/12 (pedido dele): a data do último follow-up, em destaque no cartão ("me confundo com quem conversei e quando")
+    follow: /^\d{4}-\d{2}-\d{2}$/.test(o.follow || '') ? o.follow : '',
     // etapa do funil: sem etapa gravada, quem já recebeu imóvel está em Conversa qualificada; quem não recebeu, em Qualificando
     etapa: ETAPA[o.etapa] ? o.etapa : envios.length ? 'cq' : 'qual',
     etapaEm: String(o.etapaEm || ''),
@@ -2787,7 +2800,7 @@ function quadroClientes(rows) {
     const tot = carregados ? j8Match(c).total : 0, [cor, frase] = contatoTxt(c), d = daysSince(etapaDesde(c)), nn = novosPara(c).length;
     const meta = [tiposResumo(c.tipos).join(', '), c.bairros.join(', '), faixaValor(c)].filter(Boolean).join(' · ');
     return `<button class="kcard${fichaAberta() === c.id ? ' sel' : ''}" draggable="true" data-act="ficha" data-id="${c.id}">
-      <span class="kn np">${esc(nomeProprio(c.nome))}</span><span class="km">${esc(meta)}</span>
+      <span class="kn np">${esc(nomeProprio(c.nome))}</span>${followTag(c)}<span class="km">${esc(meta)}</span>
       <span class="kf"><span class="ctt ${cor}"><span class="dot"></span>${frase}</span>${tot ? `<span class="kt">${tot} ${plural(tot, 'compatível', 'compatíveis')}</span>` : ''}${nn ? `<span class="nvb">${nn} ${plural(nn, 'novo', 'novos')}</span>` : ''}</span>
       ${(() => { const ab = ultimaAbertura(c); return ab && Date.now() - new Date(ab.quando) < 3 * 864e5 ? `<span class="lkb" title="${esc(ab.titulo)}">${ICON_OLHO}Abriu o link ${quandoAbriu(ab.quando)}</span>` : ''; })()}
       ${(() => { const uv = [...c.visitas].sort((a, b) => a.data < b.data ? 1 : -1)[0]; return uv ? `<span class="kv2">${uv.data > hojeISO() ? 'Visita agendada' : 'Visitou'} ${fmtDate(uv.data).slice(0, 5)}: ${esc(uv.k ? uv.nome || [uv.tipo, uv.bairro].filter(Boolean).join(' · ') : uv.txt)}</span>` : ''; })()}
@@ -2840,7 +2853,7 @@ function renderClientes() {
         : c.status === 'ativo' ? `<span class="ctt ${cor}"><span class="dot"></span>${frase}</span>` : '');
     // tipo, bairros e valor com cor própria, para não virar uma frase só
     const meta = [['mt', tiposResumo(c.tipos).join(', ')], ['mb', c.bairros.join(', ')], ['mv', faixaValor(c)]].filter(x => x[1]).map(([k, v]) => `<span class="${k}">${esc(v)}</span>`).join('<i class="ms"></i>');
-    return `<button class="crow${fichaAberta() === c.id ? ' sel' : ''}" data-act="ficha" data-id="${c.id}">${avatar(c)}<div class="cm"><div class="nm np">${esc(nomeProprio(c.nome))}${c.status === 'arquivado' ? '<span class="pill arquivado">Arquivado</span>' : `<span class="pill et-${c.etapa}">${ETAPA[c.etapa][2]}</span>`}</div><div class="meta">${meta}</div></div><div class="cs">${side}</div></button>`;
+    return `<button class="crow${fichaAberta() === c.id ? ' sel' : ''}" data-act="ficha" data-id="${c.id}">${avatar(c)}<div class="cm"><div class="nm np">${esc(nomeProprio(c.nome))}${c.status === 'arquivado' ? '<span class="pill arquivado">Arquivado</span>' : `<span class="pill et-${c.etapa}">${ETAPA[c.etapa][2]}</span>`}${followTag(c)}</div><div class="meta">${meta}</div></div><div class="cs">${side}</div></button>`;
   }).join('');
 }
 
@@ -5166,7 +5179,7 @@ function vzTira(k) {
 const VZ_EXEMPLOS = ['Casa com 3 quartos e 2 suítes na região do Santo Inácio', 'Cadastrar cliente …', 'Arrume o cadastro do …', 'Apartamento de 163 metros no Ecoville', 'A casa do Campos do Jordão, acho que 3 milhões e 400', 'Qual cliente queria casa em Santa Felicidade até 5 milhões?', 'Tem imóvel novo para mandar para o …?', 'Casa em condomínio no Campo Comprido com piscina até 4 milhões'];
 function vzLinhaCliente(c, porque) {
   const nn = novosPara(c).length;
-  return `<button class="crow vzc" data-act="vz-ficha" data-id="${c.id}">${avatar(c)}<div class="cm"><div class="nm np">${esc(nomeProprio(c.nome))}${c.status === 'arquivado' ? '<span class="pill arquivado">Arquivado</span>' : `<span class="pill et-${c.etapa}">${ETAPA[c.etapa][2]}</span>`}</div>
+  return `<button class="crow vzc" data-act="vz-ficha" data-id="${c.id}">${avatar(c)}<div class="cm"><div class="nm np">${esc(nomeProprio(c.nome))}${c.status === 'arquivado' ? '<span class="pill arquivado">Arquivado</span>' : `<span class="pill et-${c.etapa}">${ETAPA[c.etapa][2]}</span>`}${followTag(c)}</div>
     <div class="meta">${[['mt', tiposResumo(c.tipos).join(', ')], ['mb', c.bairros.join(', ')], ['mv', faixaValor(c)]].filter(x => x[1]).map(([k, v]) => `<span class="${k}">${esc(v)}</span>`).join('<i class="ms"></i>')}</div>
     ${porque && porque.length ? `<div class="vzp">${porque.map(([k, t]) => `<span class="${k}">${k === 'ok' ? '✓' : k === 'meio' ? '≈' : '✕'} ${esc(t)}</span>`).join('')}</div>` : ''}</div><div class="cs">${nn ? `<span class="nvb">${nn} ${plural(nn, 'novo', 'novos')} para enviar</span>` : ''}</div></button>`;
 }
@@ -5724,7 +5737,7 @@ function renderFicha(id, confirmDel) {
   const envios = [...c.envios].sort((a, b) => a.data < b.data ? 1 : -1);
   const wa = c.whats && waNumber(c.whats).length >= 12;
   const html = `
-  <div class="sh-h">${avatar(c, true)}<div style="min-width:0"><div class="kick">Ficha do cliente</div><h2 class="np">${esc(nomeProprio(c.nome))}</h2><div class="muted" style="font-size:14px;margin-top:3px">${wa ? 'WhatsApp ' + esc(fmtFone(c.whats)) : 'Sem WhatsApp cadastrado'}${c.criadoEm ? ' · desde ' + fmtDate(c.criadoEm) : ''}</div>${(() => { const [cor, frase] = contatoTxt(c); return `<div class="ultc${cor === 'ok' ? '' : ' warn'}"><span class="dot"></span>${frase}</div>`; })()}</div><button class="x" data-act="close" aria-label="Fechar">×</button></div>
+  <div class="sh-h">${avatar(c, true)}<div style="min-width:0"><div class="kick">Ficha do cliente</div><h2 class="np">${esc(nomeProprio(c.nome))}</h2><div class="muted" style="font-size:14px;margin-top:3px">${wa ? 'WhatsApp ' + esc(fmtFone(c.whats)) : 'Sem WhatsApp cadastrado'}${c.criadoEm ? ' · desde ' + fmtDate(c.criadoEm) : ''}</div>${(() => { const [cor, frase] = contatoTxt(c); return `<div class="ultc${cor === 'ok' ? '' : ' warn'}"><span class="dot"></span>${frase}</div>`; })()}<div class="ffup">${followTag(c) || '<span class="muted" style="font-size:13px">Sem follow-up anotado</span>'}${c.follow === hojeISO() ? '' : `<button class="link" data-act="fup-hoje" data-id="${c.id}">Fiz follow hoje</button>`}</div></div><button class="x" data-act="close" aria-label="Fechar">×</button></div>
   <div class="sh-b">
     ${vzAvisosCad(c.id)}
     <div class="acts">
@@ -6589,6 +6602,7 @@ document.addEventListener('click', e => {
     case 'i-quartos': filtroI().quartos = +v; filtroI().n = I_PASSO; renderImoveis(); break;
     case 'i-vagas': filtroI().vagas = +v; filtroI().n = I_PASSO; renderImoveis(); break;
     case 'i-mais': filtroI().n += I_PASSO; renderImoveisLista(); break;
+    case 'fup-hoje': { const c = byId(id); if (c) { const antes = c.follow; saveClient(Object.assign({}, c, { follow: hojeISO() })); toast('Follow de hoje anotado', { label: 'Desfazer', fn: () => { const x = byId(id); if (x) saveClient(Object.assign({}, x, { follow: antes })); } }); } break; }
     case 'site-copia': copiarTexto(SITE_URL()).then(() => toast('Link do site copiado'), () => toast('Não consegui copiar o link')); break;
     case 'site-zap': window.open('https://wa.me/?text=' + encodeURIComponent('Aqui estão os imóveis que tenho à venda. Escolha os que gostar que eu organizo a visita:\n' + SITE_URL()), '_blank', 'noopener'); break;
     case 'tema': $('#menu-tema').classList.toggle('hidden'); break;
@@ -6696,7 +6710,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-13c';
+const VERSAO = '2026-12-14a';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
