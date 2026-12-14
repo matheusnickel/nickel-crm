@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Nickel · Imóveis à venda em Curitiba</title>
+<meta name="description" content="Casas, apartamentos e coberturas à venda em Curitiba. Escolha o seu e eu organizo a visita.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NICKEL · Imóveis à venda em Curitiba">
+<meta property="og:description" content="Casas, apartamentos e coberturas selecionados. Escolha o seu e eu organizo a visita.">
+<meta property="og:image" content="https://matheusnickel.github.io/nickel-crm/imoveis/capa.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!--
+  Site de imóveis da Nickel para o cliente (13/12, pedido do Matheus). Os dados vêm de imoveis/dados.json (scripts/vitrine.mjs,
+  roda a cada atualização). A marca é a Nickel e tudo aparece como da Nickel (pedido dele). Não mostra endereço, complemento,
+  código, link nem texto do anúncio da imobiliária, nem IPTU (como o link do imóvel). Cada imóvel abre em #<id> (o mesmo hash
+  das prévias: colado na busca da Carteira, acha o imóvel). Fora do Google (noindex): só abre quem recebe o link.
+-->
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f5f5f3; --bg3:#efeeeb; --line:rgba(40,42,46,.09); --line2:rgba(40,42,46,.16);
+  --text:#2c2e33; --text2:#55585e; --muted:#8a8a8a;
+  --or:#e0662c; --or2:#b8521f; --orbg:#fcece2;
+  --wa:#1f9e57; --wa-h:#188a4a;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.hidden{display:none!important}
+svg{flex-shrink:0}
+
+/* topo */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px;padding:0 max(18px,calc((100% - 1240px)/2));background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.marca{display:flex;align-items:center;gap:11px;font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+.marca i{width:8px;height:8px;background:var(--or);transform:rotate(45deg)}
+.marca b{font-weight:700}
+.marca span{color:var(--muted);font-weight:400}
+.zap{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;background:var(--wa);color:#fff;font-size:14px;font-weight:600}
+.zap:hover{background:var(--wa-h)}
+.zap svg{width:18px;height:18px}
+
+/* abertura */
+.hero{position:relative;height:min(78vh,720px);min-height:460px;overflow:hidden;background:#1c1c1e}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.05) 30%,rgba(10,10,12,.72) 100%)}
+.hero .tx{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 max(20px,calc((100% - 1240px)/2)) 44px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.hero .k{font-size:12px;letter-spacing:.28em;text-transform:uppercase;font-weight:600;color:#f6c3a8}
+.hero h1{font-size:clamp(32px,6.4vw,64px);line-height:1.05;font-weight:300;letter-spacing:.02em;text-transform:uppercase;max-width:15ch;text-wrap:balance}
+.hero p{font-size:clamp(15px,2vw,18px);color:rgba(255,255,255,.86);max-width:46ch}
+.hero .bus{display:flex;align-items:center;gap:10px;margin-top:10px;max-width:560px;height:56px;padding:0 8px 0 18px;border-radius:14px;background:#fff;color:var(--text);box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+.hero .bus svg{width:20px;height:20px;color:var(--muted)}
+.hero .bus input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:16px}
+.hero .bus button{height:42px;padding:0 18px;border-radius:10px;background:var(--or);color:#fff;font-weight:600;font-size:14.5px}
+.hero .bus button:hover{background:var(--or2)}
+.hero .ver{position:absolute;z-index:1;right:max(20px,calc((100% - 1240px)/2));top:20px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.9);color:var(--text);font-size:12.5px;font-weight:600}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.sec{padding:54px 0 0}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.sh .k{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--or);font-weight:600}
+.sh h2{font-size:clamp(24px,4vw,34px);font-weight:300;letter-spacing:.03em;text-transform:uppercase;line-height:1.15;margin-top:4px}
+.sh p{color:var(--muted);font-size:14.5px}
+
+/* números */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.nums div{background:var(--bg);padding:22px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.nums b{font-size:clamp(22px,4vw,32px);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.nums span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* exclusivos: faixa que corre para o lado */
+.faixa{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,400px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 8px;margin:0 -20px;scrollbar-width:none}
+.faixa::-webkit-scrollbar{display:none}
+.faixa .card{scroll-snap-align:start}
+@media (min-width:1100px){.faixa{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;margin:0;padding:0}}
+
+/* cartões */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 20px}
+.card{display:flex;flex-direction:column;gap:12px;cursor:pointer;min-width:0}
+.card .ph{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--bg2)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.04)}
+.card .sel{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.95);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.card .sel i{width:6px;height:6px;background:var(--or);transform:rotate(45deg)}
+.card .nv{position:absolute;right:12px;top:12px;padding:5px 10px;border-radius:99px;background:var(--or);color:#fff;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.card .tp{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card h3{font-size:19px;font-weight:400;line-height:1.25;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sp{font-size:14px;color:var(--text2);margin-top:4px}
+.card .pr{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}
+
+/* filtros */
+.fil{position:sticky;top:62px;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 0;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.fil .l1{display:flex;gap:10px;align-items:center}
+.campo{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg)}
+.campo:focus-within{border-color:var(--or)}
+.campo svg{width:18px;height:18px;color:var(--muted)}
+.campo input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:15.5px}
+.campo .x{font-size:20px;line-height:1;color:var(--muted);padding:4px}
+.bfil{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border:1px solid var(--line2);border-radius:12px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.bfil svg{width:18px;height:18px}
+.bfil .n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--or);color:#fff;font-size:11.5px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:36px;padding:0 15px;border-radius:99px;border:1px solid var(--line2);font-size:14px;white-space:nowrap}
+.chip:hover{border-color:var(--text2)}
+.chip.on{background:var(--text);border-color:var(--text);color:#fff}
+.mais{margin:-10px 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 18px;padding:16px 0 4px}
+.mais label{display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mais select{height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font-size:15px;letter-spacing:0;text-transform:none;color:var(--text);font-weight:400}
+.mais .dois{display:flex;gap:8px}.mais .dois select{flex:1;min-width:0}
+.mais .lim{align-self:end;height:44px;border-radius:10px;border:1px solid var(--line2);font-size:14px;font-weight:600}
+.cont{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;font-size:14.5px;color:var(--muted)}
+.cont b{color:var(--text);font-weight:600}
+.cont select{border:none;background:none;font-size:14.5px;font-weight:600;color:var(--text);cursor:pointer}
+.vmais{display:flex;align-items:center;justify-content:center;width:100%;max-width:420px;height:52px;margin:34px auto 0;border:1px solid var(--line2);border-radius:12px;font-size:15px;font-weight:600}
+.vmais:hover{border-color:var(--text)}
+.vazio{padding:60px 0;text-align:center;color:var(--muted)}
+.vazio h3{font-size:22px;font-weight:300;color:var(--text);margin-bottom:6px}
+
+/* como funciona */
+.como{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.como div{background:var(--bg);padding:24px 22px;display:flex;flex-direction:column;gap:6px}
+.como b{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--or);font-weight:700}
+.como p{color:var(--text2);font-size:15px}
+
+.rod{margin-top:64px;padding:34px 0 calc(34px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);background:var(--bg2)}
+.rod .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+.rod .nm{font-size:13px;letter-spacing:.26em;text-transform:uppercase;font-weight:700}
+.rod .cg{font-size:14px;color:var(--muted)}
+.rod a.ig{font-size:14.5px;color:var(--text2)}
+.rod a.ig:hover{color:var(--or2)}
+.rod .av{font-size:12.5px;color:var(--muted);width:100%}
+
+/* página do imóvel (abre por cima) */
+.pg{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.pg .top{position:sticky}
+.volta{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 6px;border-radius:99px;font-size:14px;font-weight:600}
+.volta:hover{background:var(--bg2)}
+.volta svg{width:20px;height:20px}
+.pg .heroi{position:relative;max-width:1240px;margin:0 auto}
+.pg .heroi img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--bg2)}
+.pg .heroi .vf{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.94);font-size:13.5px;font-weight:600;box-shadow:0 4px 16px -6px rgba(0,0,0,.35)}
+.pg .heroi .vf svg{width:17px;height:17px}
+.pg .w{max-width:860px;margin:0 auto;padding:0 20px}
+.pg .intro{padding:30px 0 6px;display:flex;flex-direction:column;gap:6px}
+.pg .kick{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--or);font-weight:600}
+.pg h1{font-size:clamp(28px,6vw,42px);line-height:1.12;font-weight:300;letter-spacing:-.01em;margin-top:8px;text-wrap:balance}
+.pg .sub{font-size:15.5px;color:var(--muted)}
+.pg .preco{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.pg .preco span{display:flex;flex-direction:column}
+.pg .preco small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pg .preco b{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pg .preco i{font-style:normal;font-size:18px;font-variant-numeric:tabular-nums;margin-top:8px}
+.pg .s2{padding:34px 0 0}
+.pg .s2 h2{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--or);font-weight:600;margin-bottom:14px}
+.ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.ficha div{display:flex;flex-direction:column;padding:12px 0;border-bottom:1px solid var(--line)}
+.ficha span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ficha b{font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.difs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 24px;list-style:none}
+.difs li{position:relative;padding-left:16px;font-size:15.5px}
+.difs li::before{content:'';position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--or)}
+.desc{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.7;color:var(--text2);max-width:66ch}
+.loc{display:flex;flex-direction:column;padding:16px 18px;border:1px solid var(--line2);border-radius:10px}
+.loc b{font-size:16.5px;font-weight:600}
+.loc span{font-size:14px;color:var(--muted)}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gal button{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--bg2);border-radius:4px}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.gal button:hover img{transform:scale(1.03)}
+.visita{margin-top:40px;padding:26px 24px;border-radius:12px;background:var(--bg2);display:flex;flex-direction:column;gap:8px}
+.visita b{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.visita p{color:var(--text2);font-size:15.5px}
+.pg .aviso{font-size:12.5px;color:var(--muted);padding:22px 0 30px}
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.cta a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:520px;margin:0 auto;height:52px;border-radius:12px;background:var(--wa);color:#fff;font-weight:600;font-size:16px}
+.cta a:hover{background:var(--wa-h)}
+.cta svg{width:21px;height:21px}
+.load{display:flex;justify-content:center;padding:26vh 0}
+.load i{width:9px;height:9px;background:var(--or);transform:rotate(45deg);animation:pulsa 1s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.25}}
+
+/* fotos em tela cheia */
+.lb{position:fixed;inset:0;z-index:60;background:#0d0d0e;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.lb .x,.lb .ar{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.12);border-radius:50%}
+.lb .x{top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;font-size:26px;line-height:1}
+.lb .ar{top:50%;transform:translateY(-50%);width:46px;height:46px}
+.lb .ar svg{width:22px;height:22px}
+.lb .ar.p{left:14px}.lb .ar.n{right:14px}
+.lb .ct{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:rgba(255,255,255,.75);font-size:13.5px;font-variant-numeric:tabular-nums}
+
+@media (min-width:760px){
+  .pg .heroi{padding:24px 24px 0}
+  .pg .heroi img{aspect-ratio:16/9;max-height:72vh;border-radius:6px}
+  .pg .heroi .vf{right:40px;bottom:18px}
+  .ficha{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .difs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gal{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+}
+@media (max-width:560px){
+  .marca span{display:none}
+  .zap .t{display:none}.zap{width:40px;padding:0;justify-content:center}
+  .bfil .t{display:none}
+  .hero .tx{padding-bottom:30px}
+}
+@media (max-width:420px){.lb .ar{display:none}}
+</style>
+</head>
+<body>
+<header class="top" id="topo">
+  <a class="marca" href="#" data-home><i></i><b>Nickel</b><span>Imóveis à venda</span></a>
+  <a class="zap" id="zap-top" target="_blank" rel="noopener"></a>
+</header>
+
+<section class="hero">
+  <img src="topo.webp" alt="" fetchpriority="high" onerror="this.src='capa.jpg'">
+  <button class="ver hidden" id="hero-ver">Ver este imóvel</button>
+  <div class="tx">
+    <span class="k">Curitiba e região</span>
+    <h1>O imóvel que você procura</h1>
+    <p>Casas, apartamentos e coberturas à venda. Escolha o seu e eu organizo a visita.</p>
+    <form class="bus" id="hero-bus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hero-q" placeholder="Bairro ou condomínio" autocomplete="off" aria-label="Buscar por bairro ou condomínio"><button>Buscar</button></form>
+  </div>
+</section>
+
+<div class="nums" id="nums"></div>
+
+<main class="wrap">
+  <section class="sec" id="sec-excl">
+    <div class="sh"><div><span class="k">Seleção Nickel</span><h2>Exclusivos</h2></div><p>Imóveis que eu acompanho de perto.</p></div>
+    <div class="faixa" id="excl"></div>
+  </section>
+
+  <section class="sec" id="todos">
+    <div class="sh"><div><span class="k">À venda</span><h2>Todos os imóveis</h2></div></div>
+    <div class="fil" id="fil"></div>
+    <div id="fmais"></div>
+    <div class="cont" id="cont"></div>
+    <div id="lista"><div class="load"><i></i></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><div><span class="k">Como funciona</span><h2>Do clique à chave</h2></div></div>
+    <div class="como">
+      <div><b>1 · Escolha</b><p>Filtre por bairro, valor e tipo e abra os imóveis que combinam com você.</p></div>
+      <div><b>2 · Fale comigo</b><p>Toque em “Quero visitar” e me chame no WhatsApp. Eu confirmo os detalhes na hora.</p></div>
+      <div><b>3 · Visite</b><p>Eu organizo a visita no melhor horário para você e acompanho até o fechamento.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="rod">
+  <div class="wrap">
+    <div style="display:flex;flex-direction:column;gap:3px"><span class="nm">Matheus Nickel</span><span class="cg">Corretor de Imóveis · CRECI-PR 53436</span></div>
+    <a class="ig" href="https://instagram.com/matheus.nickel" target="_blank" rel="noopener">@matheus.nickel no Instagram</a>
+    <p class="av">Valores e disponibilidade sujeitos a confirmação.</p>
+  </div>
+</footer>
+
+<div id="pg" class="pg hidden" role="dialog" aria-label="Imóvel"></div>
+<div class="lb hidden" id="lb" role="dialog" aria-label="Fotos"><img id="lb-img" alt=""><button class="x" data-lb="x" aria-label="Fechar">×</button><button class="ar p" data-lb="p" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ar n" data-lb="n" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button><div class="ct" id="lb-ct"></div></div>
+
+<script>
+const WHATS = '5541985000305', NOME = 'Matheus';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const semAc = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const reais = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const curto = v => v >= 1e6 ? 'R$ ' + (Math.round(v / 1e5) / 10).toLocaleString('pt-BR') + ' mi' : 'R$ ' + Math.round(v / 1e3).toLocaleString('pt-BR') + ' mil';
+const m2 = v => Math.round(v).toLocaleString('pt-BR') + ' m²';
+const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+const GRUPO = t => /^(Casa|Sobrado)/.test(t) ? 'Casa' : /^Apartamento/.test(t) ? 'Apartamento' : t === 'Cobertura' ? 'Cobertura' : /^Terreno/.test(t) ? 'Terreno' : 'Comercial';
+const naNo = b => /^(Santa|Alphaville|Caiobá|Campo Largo|Pinhais|Piraquara|Quatro Barras|Morretes|Guaratuba|Balneário|Bombinhas|Itapoá|Garopaba|Jurerê|Piçarras|Matinhos|Almirante Tamandaré|Campina Grande|Porto das|São José|Curitiba|Contenda|Mariscal|Águas Belas)\b/.test(b) ? 'em'
+  : /^(Vila|Cidade|Praia|Meia Praia|Barra|Barreirinha|Fazenda|Fazendinha|Col[oô]nia|Lindóia|Costeira|Cachoeira|Ferraria|Rondinha|Campina do|Roça|Ilha|Planta|Borda|Prainha|Lamenha)(?![\wÀ-ú])/.test(b) ? 'na' : 'no';
+const JUNTA = { 'alto da xv': 'alto da rua xv', 'cidade industrial de curitiba': 'cidade industrial', cic: 'cidade industrial' };
+const ALIAS = { ecoville: 'mossungue', bigorrilho: 'champagnat', cic: 'cidade industrial', 'alto da xv': 'alto da rua xv' };
+const ICON = {
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>',
+  busca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  fil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  volta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  fotos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>'
+};
+const zapLink = msg => `https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`;
+$('#zap-top').href = zapLink(`Olá, ${NOME}! Vi o seu site de imóveis e gostaria de ajuda para encontrar um imóvel.`);
+$('#zap-top').innerHTML = ICON.wa + '<span class="t">Falar comigo</span>';
+
+// fotos: as da Nickel ficam aqui no site; as outras passam pelo serviço de imagens no tamanho certo
+const foto = (u, w, h) => /^f\//.test(u) ? (w > 900 ? u.replace('-m.webp', '-g.webp') : u)
+  : 'https://images.weserv.nl/?url=' + encodeURIComponent(/^https:\/\/cachefotos\.apolar\.net\//i.test(u) ? String(u) : String(u).replace(/_p(\.\w+)$/, '$1').replace(/^https?:\/\//, '')) + (h ? `&w=${w}&h=${h}&fit=cover` : `&w=${w}&h=${w}&fit=inside`) + '&q=80&output=jpg';
+
+let TODOS = [], BAIRROS = [];
+const f = { q: '', tipo: '', bairro: '', vmin: 0, vmax: 0, quartos: 0, ordem: 'dest', n: 24, abertos: false };
+const TIPOS_F = [['', 'Todos'], ['ap', 'Apartamentos'], ['cob', 'Coberturas'], ['casa', 'Casas'], ['cond', 'Casas em condomínio'], ['ter', 'Terrenos']];
+const tipoF = t => t === 'Cobertura' ? 'cob' : /^Apartamento/.test(t) ? 'ap' : /^Terreno/.test(t) ? 'ter' : /em condomínio$/.test(t) ? 'cond' : 'casa';
+const VALORES = [300e3, 500e3, 700e3, 1e6, 1.5e6, 2e6, 3e6, 5e6, 10e6];
+const ORDENS = [['dest', 'Destaques'], ['maior', 'Maior valor'], ['menor', 'Menor valor'], ['novos', 'Mais recentes']];
+const novo = i => i.du && (Date.now() - new Date(String(i.du).replace(' ', 'T'))) < 15 * 864e5;
+
+const tipoNome = i => ({ 'Casa': 'Casa', 'Sobrado': 'Sobrado', 'Casa em condomínio': 'Casa em condomínio', 'Sobrado em condomínio': 'Sobrado em condomínio' }[i.t] || i.t);
+const titulo = i => i.e || `${tipoNome(i)} ${naNo(i.b)} ${i.b}`;
+function specs(i) {
+  const g = GRUPO(i.t), a = i.aq ? (g === 'Terreno' ? m2(i.aq) + ' de terreno' : g === 'Casa' ? m2(i.aq) + ' construídos' : m2(i.aq) + ' privativos') : '';
+  const qs = g === 'Terreno' ? '' : i.s && i.s >= (i.q || 0) ? pl(i.s, 'suíte', 'suítes') : i.q ? pl(i.q, 'quarto', 'quartos') + (i.s ? ` (${pl(i.s, 'suíte', 'suítes')})` : '') : '';
+  return [a, qs, i.v && g !== 'Terreno' ? pl(i.v, 'vaga', 'vagas') : ''].filter(Boolean).join(' · ');
+}
+function card(i, grande) {
+  return `<article class="card" data-id="${esc(i.id)}" tabindex="0">
+    <div class="ph"><img loading="lazy" src="${esc(foto(i.f, grande ? 900 : 720, grande ? 675 : 540))}" alt="${esc(titulo(i))}">${i.n ? '<span class="sel"><i></i>Exclusivo</span>' : novo(i) ? '<span class="nv">Novo</span>' : ''}</div>
+    <div><div class="tp">${esc(i.e ? `${tipoNome(i)} · ${i.b}` : i.ci && i.ci !== 'Curitiba' ? `${i.b} · ${i.ci}` : `Curitiba`)}</div>
+    <h3>${esc(titulo(i))}</h3><div class="sp">${esc(specs(i))}</div><div class="pr">${reais(i.p)}</div></div></article>`;
+}
+
+// ── lista ──
+function filtrados() {
+  const ps = semAc(f.q).split(/\s+/).filter(Boolean);
+  let l = TODOS.filter(i => (!f.tipo || tipoF(i.t) === f.tipo) && (!f.bairro || i.bk === f.bairro) && (!f.vmin || i.p >= f.vmin) && (!f.vmax || i.p <= f.vmax) && (!f.quartos || (i.q || 0) >= f.quartos));
+  if (ps.length) l = l.filter(i => ps.every(p => i.busca.includes(p)));
+  const o = { dest: (a, b) => b.p - a.p, maior: (a, b) => b.p - a.p, menor: (a, b) => a.p - b.p, novos: (a, b) => String(b.du).localeCompare(String(a.du)) }[f.ordem];
+  return l.sort(o);
+}
+const nFiltros = () => [f.bairro, f.vmin, f.vmax, f.quartos].filter(Boolean).length;
+function desenhaFiltros() {
+  const opV = (sel, ph) => `<option value="0">${ph}</option>` + VALORES.map(v => `<option value="${v}"${sel === v ? ' selected' : ''}>${curto(v)}</option>`).join('');
+  $('#fil').innerHTML = `<div class="l1"><label class="campo">${ICON.busca}<input id="q" type="search" value="${esc(f.q)}" placeholder="Bairro, condomínio ou tipo" autocomplete="off" aria-label="Buscar">${f.q ? '<button class="x" data-act="q-x" aria-label="Limpar busca">×</button>' : ''}</label>
+    <button class="bfil" data-act="abre">${ICON.fil}<span class="t">Filtros</span>${nFiltros() ? `<span class="n">${nFiltros()}</span>` : ''}</button></div>
+    <div class="chips">${TIPOS_F.map(([k, l]) => `<button class="chip${f.tipo === k ? ' on' : ''}" data-act="tipo" data-v="${k}">${l}</button>`).join('')}</div>
+    `;
+  $('#fmais').innerHTML = `<div class="mais${f.abertos ? '' : ' hidden'}">
+      <label>Bairro<select id="f-bairro"><option value="">Todos os bairros</option>${BAIRROS.map(([k, nome, n]) => `<option value="${esc(k)}"${f.bairro === k ? ' selected' : ''}>${esc(nome)} (${n})</option>`).join('')}</select></label>
+      <label>Valor<span class="dois"><select id="f-vmin" aria-label="Valor mínimo">${opV(f.vmin, 'De')}</select><select id="f-vmax" aria-label="Valor máximo">${opV(f.vmax, 'Até')}</select></span></label>
+      <label>Quartos<select id="f-quartos">${[0, 1, 2, 3, 4].map(n => `<option value="${n}"${f.quartos === n ? ' selected' : ''}>${n ? n + ' ou mais' : 'Tanto faz'}</option>`).join('')}</select></label>
+      ${nFiltros() ? '<button class="lim" data-act="limpa">Limpar filtros</button>' : ''}
+    </div>`;
+}
+function desenhaLista() {
+  const l = filtrados(), tela = l.slice(0, f.n), resto = l.length - tela.length;
+  $('#cont').innerHTML = `<span><b>${l.length.toLocaleString('pt-BR')}</b> ${l.length === 1 ? 'imóvel' : 'imóveis'}</span><label>Ordenar: <select id="f-ordem">${ORDENS.map(([k, t]) => `<option value="${k}"${f.ordem === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  $('#lista').innerHTML = l.length ? `<div class="grid">${tela.map(i => card(i)).join('')}</div>${resto > 0 ? `<button class="vmais" data-act="mais">Ver mais ${Math.min(24, resto)} imóveis</button>` : ''}`
+    : `<div class="vazio"><h3>Nenhum imóvel com esses filtros</h3><p>Tente abrir o valor ou o bairro. Ou me chame no WhatsApp: eu procuro para você.</p></div>`;
+}
+function muda(rolar) { f.n = 24; desenhaFiltros(); desenhaLista(); if (rolar) $('#todos').scrollIntoView({ behavior: 'smooth' }); }
+
+async function carrega() {
+  try {
+    const r = await fetch('dados.json', { cache: 'no-cache' }); const j = await r.json();
+    const cont = {};
+    TODOS = j.imoveis.map(i => { i.bk = JUNTA[semAc(i.b)] || semAc(i.b); cont[i.bk] ||= [i.b, 0]; cont[i.bk][1]++; if (semAc(i.b) === i.bk) cont[i.bk][0] = i.b;
+      i.busca = semAc([i.b, ALIAS[semAc(i.b)] ? '' : Object.keys(ALIAS).filter(a => ALIAS[a] === semAc(i.b)).join(' '), i.e, i.t, i.ci].join(' ')); return i; });
+    BAIRROS = Object.entries(cont).map(([k, [n, c]]) => [k, n, c]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+    const nk = TODOS.filter(i => i.n).sort((a, b) => b.p - a.p);
+    $('#excl').innerHTML = nk.map(i => card(i, true)).join('');
+    if (!nk.length) $('#sec-excl').classList.add('hidden');
+    if (nk[0]) { const v = $('#hero-ver'); v.classList.remove('hidden'); v.dataset.id = nk[0].id; v.textContent = titulo(nk[0]); }
+    const nb = new Set(TODOS.map(i => i.bk)).size;
+    $('#nums').innerHTML = `<div><b>${TODOS.length.toLocaleString('pt-BR')}</b><span>Imóveis à venda</span></div><div><b>${nb}</b><span>Bairros</span></div><div><b>${nk.length}</b><span>Exclusivos</span></div>`;
+    desenhaFiltros(); desenhaLista();
+    rota();
+  } catch (e) { $('#lista').innerHTML = '<div class="vazio"><h3>Não foi possível carregar agora</h3><p>Tente de novo em alguns minutos.</p></div>'; }
+}
+
+// ── página do imóvel: #<id> ──
+let P = null, atual = 0;
+const fichaCache = new Map();
+async function ficha(i) {
+  if (fichaCache.has(i.id)) return fichaCache.get(i.id);
+  const url = i.n ? `${i.d}.json` : `../dados/${i.d}.json`;
+  const p = fetch(url).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  fichaCache.set(i.id, p); return p;
+}
+async function abre(id) {
+  const i = TODOS.find(x => x.id === id);
+  if (!i) { fecha(); return; }
+  const pg = $('#pg');
+  pg.classList.remove('hidden'); document.body.style.overflow = 'hidden'; pg.scrollTop = 0;
+  pg.innerHTML = `<header class="top"><button class="volta" data-act="volta">${ICON.volta}Imóveis</button><span class="marca"><i></i><b>Nickel</b></span></header><div class="load"><i></i></div>`;
+  const d = await ficha(i);
+  if (location.hash.slice(1) !== id) return;
+  const fotos = i.n ? (d.fotos || []).map(x => `f/${x}-m.webp`) : (d.fotos && d.fotos.length ? d.fotos : [i.f]);
+  P = { i, fotos };
+  const g = GRUPO(i.t), at = d.at || i.at || 0;
+  const linhas = [
+    g === 'Terreno' ? ['Terreno', at] : g === 'Casa' ? ['Área construída', d.ac || i.aq || d.ap] : ['Área privativa', d.ap || i.aq],
+    g === 'Casa' && at ? ['Terreno', at] : null,
+    (g === 'Apartamento' || g === 'Cobertura') && d.atot > (d.ap || i.aq) ? ['Área total', d.atot] : null
+  ].filter(x => x && x[1] > 0).map(([r, v]) => [r, m2(v)]);
+  if (g !== 'Terreno') {
+    if (i.q) linhas.push(['Quartos', i.q]);
+    if (i.s) linhas.push(['Suítes', i.s]);
+    if (d.bh) linhas.push(['Banheiros', d.bh]);
+    if (i.v) linhas.push(['Vagas', i.v]);
+    if (d.ano > 1900) linhas.push(['Ano', d.ano]);
+    const mo = { s: 'Mobiliado', m: 'Semi-mobiliado' }[i.mo || d.mo]; if (mo) linhas.push(['Mobília', mo]);
+  }
+  const cond = d.cond >= 80 ? d.cond : 0;
+  const tit = titulo(i), sub = i.e ? `${tipoNome(i)} ${naNo(i.b)} ${i.b}${i.ci && i.ci !== 'Curitiba' ? ' · ' + i.ci : ''}` : (i.ci || 'Curitiba');
+  const msg = `Olá, ${NOME}! Vi no seu site o imóvel ${tit} (${i.b}, ${reais(i.p)}) e gostaria de agendar uma visita.\n${location.href}`;
+  document.title = tit + ' · Nickel';
+  pg.innerHTML = `<header class="top"><button class="volta" data-act="volta">${ICON.volta}Imóveis</button><span class="marca"><i></i><b>Nickel</b></span></header>
+  <div class="heroi"><img src="${esc(foto(fotos[0], 1600))}" alt="${esc(tit)}">${fotos.length > 1 ? `<button class="vf" data-f="0">${ICON.fotos}Ver as ${fotos.length} fotos</button>` : ''}</div>
+  <div class="w">
+    <div class="intro">
+      <div class="kick">${i.n ? 'Exclusivo Nickel' : 'Nickel · Imóveis à venda'}</div>
+      <h1>${esc(tit)}</h1>
+      <p class="sub">${esc(sub)}</p>
+      <div class="preco"><span><small>Valor de venda</small><b>${reais(i.p)}</b></span>${cond ? `<span><small>Condomínio</small><i>${reais(cond)}/mês</i></span>` : ''}</div>
+    </div>
+    ${linhas.length ? `<section class="s2"><h2>Ficha técnica</h2><div class="ficha">${linhas.map(([r, v]) => `<div><span>${esc(r)}</span><b>${esc(v)}</b></div>`).join('')}</div></section>` : ''}
+    ${i.n && d.descricao ? `<section class="s2"><h2>Sobre o imóvel</h2><div class="desc">${d.descricao.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>` : ''}
+    ${(d.itens || []).length ? `<section class="s2"><h2>Características do imóvel</h2><ul class="difs">${d.itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+    ${(d.condItens || []).length ? `<section class="s2"><h2>Características do condomínio</h2><ul class="difs">${d.condItens.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+    <section class="s2"><h2>Localização</h2><div class="loc"><b>${esc(i.b)}</b><span>${esc(i.ci || 'Curitiba')} · o endereço eu passo na hora da visita</span></div></section>
+    ${fotos.length > 1 ? `<section class="s2"><h2>Fotos · ${fotos.length}</h2><div class="gal">${fotos.map((u, k) => `<button data-f="${k}" aria-label="Abrir foto ${k + 1}"><img loading="lazy" src="${esc(foto(u, 640, 480))}" alt=""></button>`).join('')}</div></section>` : ''}
+    <div class="visita"><b>Quer conhecer?</b><p>Me chame no WhatsApp: confirmo a disponibilidade e organizo a visita no melhor horário para você.</p></div>
+    <p class="aviso">Matheus Nickel · Corretor de Imóveis · CRECI-PR 53436. Valores e disponibilidade sujeitos a confirmação.</p>
+  </div>
+  <div class="cta"><a href="${esc(zapLink(msg))}" target="_blank" rel="noopener">${ICON.wa}Quero visitar</a></div>`;
+}
+function fecha() { veioDaLista = false; $('#pg').classList.add('hidden'); $('#pg').innerHTML = ''; document.body.style.overflow = ''; document.title = 'Nickel · Imóveis à venda em Curitiba'; P = null; }
+function rota() { const id = location.hash.slice(1); if (id && TODOS.length) abre(id); else fecha(); }
+window.addEventListener('hashchange', rota);
+let veioDaLista = false;
+const vaiPara = id => { veioDaLista = true; location.hash = id; };
+
+// fotos em tela cheia
+function abreFoto(k) {
+  if (!P) return; const fs = P.fotos; atual = (k + fs.length) % fs.length;
+  $('#lb-img').src = foto(fs[atual], 1800); $('#lb-ct').textContent = `${atual + 1} / ${fs.length}`;
+  $('#lb').classList.remove('hidden');
+  [atual + 1, atual - 1].forEach(x => { const u = fs[(x + fs.length) % fs.length]; if (u) new Image().src = foto(u, 1800); });
+}
+const fechaFoto = () => $('#lb').classList.add('hidden');
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const ft = t.closest('[data-f]'); if (ft) return abreFoto(+ft.dataset.f);
+  const lb = t.closest('[data-lb]'); if (lb) { if (lb.dataset.lb === 'x') fechaFoto(); else abreFoto(atual + (lb.dataset.lb === 'n' ? 1 : -1)); return; }
+  if (t.id === 'lb') return fechaFoto();
+  if (t.closest('[data-home]')) { e.preventDefault(); if (location.hash) history.back(); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const c = t.closest('.card[data-id], #hero-ver'); if (c) return vaiPara(c.dataset.id);
+  const b = t.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'volta') { if (veioDaLista) history.back(); else location.hash = ''; } // quem abriu pelo link do imóvel volta para a lista
+  else if (a === 'tipo') { f.tipo = b.dataset.v; muda(); }
+  else if (a === 'abre') { f.abertos = !f.abertos; desenhaFiltros(); }
+  else if (a === 'limpa') { Object.assign(f, { bairro: '', vmin: 0, vmax: 0, quartos: 0 }); muda(); }
+  else if (a === 'q-x') { f.q = ''; muda(); }
+  else if (a === 'mais') { f.n += 24; desenhaLista(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('.card[data-id]')) return vaiPara(e.target.closest('.card').dataset.id);
+  if ($('#lb').classList.contains('hidden')) { if (e.key === 'Escape' && P) location.hash = ''; return; }
+  if (e.key === 'Escape') fechaFoto(); else if (e.key === 'ArrowRight') abreFoto(atual + 1); else if (e.key === 'ArrowLeft') abreFoto(atual - 1);
+});
+let x0 = null;
+document.addEventListener('touchstart', e => { if (e.target.closest('#lb')) x0 = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) abreFoto(atual + (dx < 0 ? 1 : -1)); });
+let tq = null;
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { clearTimeout(tq); tq = setTimeout(() => { f.q = e.target.value; f.n = 24; desenhaLista(); }, 180); }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'f-bairro') { f.bairro = e.target.value; muda(); }
+  else if (id === 'f-vmin') { f.vmin = +e.target.value; muda(); }
+  else if (id === 'f-vmax') { f.vmax = +e.target.value; muda(); }
+  else if (id === 'f-quartos') { f.quartos = +e.target.value; muda(); }
+  else if (id === 'f-ordem') { f.ordem = e.target.value; f.n = 24; desenhaLista(); }
+});
+$('#hero-bus').addEventListener('submit', e => { e.preventDefault(); f.q = $('#hero-q').value.trim(); muda(true); });
+carrega();
+</script>
+</body>
+</html>

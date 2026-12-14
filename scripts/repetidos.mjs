@@ -126,3 +126,4 @@ await import('./entradas.mjs');
 await import('./opcionais.mjs');
 // e a prévia do link de cada imóvel no WhatsApp (i/<id>.html), para os que entraram agora
 await import('./previas.mjs');
+await import('./vitrine.mjs'); // 13/12: o site de imóveis para o cliente (imoveis/)

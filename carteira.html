@@ -97,6 +97,10 @@ em{font-style:normal;color:var(--or)}
 
 main{max-width:1180px;margin:0 auto;padding:30px 28px calc(120px + var(--sab));transition:margin .25s ease}
 .phd{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.site-bt{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.site-bt .sm{padding:9px 14px;font-size:14px}
+.site-l{margin-top:10px;font-size:13.5px;color:var(--muted);word-break:break-all}
+.site-f{margin-top:16px;height:calc(100vh - 230px);min-height:520px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#fff}
+.site-f iframe{width:100%;height:100%;border:0;display:block}
 .phd .ttl{display:flex;flex-direction:column;gap:8px}
 .phd h1{font-weight:300;font-size:30px;line-height:1.1;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
 .phd .sub{font-size:14px;color:var(--muted);font-weight:300;padding-bottom:3px}
@@ -979,6 +983,7 @@ nav.bnav button{min-width:0}
       <button data-tab="imoveis">Imóveis</button>
       <button data-tab="locacao">Locação</button>
       <button data-tab="retrofit">Retrofit</button>
+      <button data-tab="site">Site</button>
       <button data-tab="metricas">Métricas</button>
       <button data-tab="pareceres">Parecer</button>
       <button data-tab="nickel">Nickel</button>
@@ -1011,6 +1016,14 @@ nav.bnav button{min-width:0}
       </div>
       <div class="ifil" id="i-fil"></div>
       <div id="i-list"></div>
+    </section>
+
+    <!-- SITE (13/12, pedido dele): o site de imóveis para o cliente (imoveis/), aberto aqui dentro, com o link para mandar -->
+    <section id="v-site" class="hidden">
+      <div class="phd"><div class="ttl"><span class="kick">Para mandar ao cliente</span><h1>Site</h1></div>
+        <div class="site-bt"><button class="btn-ghost sm" data-act="site-copia">Copiar link</button><button class="btn-ghost sm" data-act="site-zap">Mandar no WhatsApp</button><a class="btn-ghost sm" href="imoveis/" target="_blank" rel="noopener">Abrir em outra aba</a></div></div>
+      <p class="site-l" id="site-link"></p>
+      <div class="site-f"><iframe id="site-if" title="Site de imóveis" loading="lazy"></iframe></div>
     </section>
 
     <!-- MÉTRICAS -->
@@ -1085,6 +1098,7 @@ nav.bnav button{min-width:0}
     <button data-tab="imoveis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/></svg>Imóveis</button>
     <button data-tab="locacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2 2"/></svg>Locação</button>
     <button data-tab="retrofit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.4-.4-2.6z"/></svg>Retrofit</button>
+    <button data-tab="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Site</button>
     <button data-tab="metricas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Métricas</button>
     <button data-tab="pareceres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg>Parecer</button>
     <button data-tab="nickel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8l4 4-4 4-4-4z"/></svg>Nickel</button>
@@ -2491,6 +2505,8 @@ function descritivoPartes(d) {
   const pergunta = `${fem ? 'A' : 'O'} ${nome} está dentro do que você está buscando?`; // 12/12 (pedido dele): "A casa", "O apartamento" (era "Essa casa")
   return [titulo, linha, d.mob ? 'Totalmente mobiliado.' : '', valor, pergunta];
 }
+// o endereço público do site (o mesmo para quem abre a Carteira no computador ou no celular)
+const SITE_URL = () => new URL('imoveis/', location.href.replace(/[?#].*$/, '')).href;
 function copiarTexto(txt) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
   const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta);
@@ -2686,6 +2702,8 @@ function imoveisFiltrados() {
   if (f.vmax) l = l.filter(i => i.p && i.p <= f.vmax);
   // 04/12, pedido dele ("metragem entre 100 e 150"): pela área da conta (aq: privativa / construída / terreno), nunca a total
   if (f.amin || f.amax) l = l.filter(i => i.aq > 0 && (!f.amin || i.aq >= f.amin) && (!f.amax || i.aq <= f.amax));
+  const hs = (f.q.match(/(?:#|\/i\/)([a-z0-9]{6,14})(?:\.html)?(?![a-z0-9])/i) || [])[1]; // 13/12: link do site (…/imoveis/#<id>) ou da prévia (…/i/<id>.html)
+  if (hs) { const h = hs.toLowerCase(), achou = l.filter(i => previaId(i.k) === h); if (achou.length) return achou; }
   if (palavras.length) l = l.filter(i => { const t = norm([i.b, bLabel(i.b), i.e, i.en, i.c, i.ti, i.rot, MASTER ? i.cp : '', MASTER ? i.bl : '',EST[i.src].parceiros ? i.ref : ''].join(' ')); return palavras.every(p => t.includes(p)); });
   const ordem = { m2: (a, b) => m2Conta(a) - m2Conta(b), maior: (a, b) => b.p - a.p, menor: (a, b) => (a.p || 9e15) - (b.p || 9e15), recentes: (a, b) => String(b.du).localeCompare(String(a.du)) }[f.ordem] || ((a, b) => b.p - a.p);
   const novos = naLocacao() ? [] : l.filter(ehNovo);
@@ -5470,7 +5488,7 @@ function go(tab) {
   if ((PERFIL.semAbas || []).includes(tab)) tab = 'clientes'; // Hary: sem Parecer e sem Agenda
   if (ABAS_GUARDADAS.includes(tab)) tab = 'clientes';
   ui.tab = tab;
-  ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz', 'donos'].forEach(t => $('#v-' + t) && $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' || tab === 'retrofit' ? 'imoveis' : tab)));
+  ['clientes', 'agenda', 'oferta', 'imoveis', 'metricas', 'pareceres', 'nickel', 'voz', 'donos', 'site'].forEach(t => $('#v-' + t) && $('#v-' + t).classList.toggle('hidden', t !== (tab === 'locacao' || tab === 'retrofit' ? 'imoveis' : tab)));
   if (tab === 'metricas') renderMetricas();
   if (tab === 'agenda') { renderAgenda(); agCarrega(ag.mes); }
   if (tab === 'oferta') { renderOferta(); oaCarrega(); }
@@ -5478,9 +5496,11 @@ function go(tab) {
   if (tab === 'donos') { renderDonos(); prCarrega(); }
   if (tab === 'nickel') { renderNickel(); carregaNickel().then(ok => { if (ok && ui.tab === 'nickel') nkAtualizaTudo(); }); }
   // o "+" flutuante do celular: na aba Nickel cadastra imóvel; nas outras, cliente
-  const fab = $('.fab'); if (fab) { fab.dataset.act = tab === 'nickel' ? 'nk-novo' : tab === 'agenda' ? 'ag-novo' : tab === 'oferta' ? 'oa-lead' : 'novo'; fab.setAttribute('aria-label', tab === 'nickel' ? 'Novo imóvel' : tab === 'agenda' ? 'Novo compromisso' : tab === 'oferta' ? 'Novo lead' : 'Novo cliente'); }
+  const fab = $('.fab'); if (fab) fab.classList.toggle('hidden', tab === 'site'); // no Site o "+" ficava por cima do site
+  if (fab) { fab.dataset.act = tab === 'nickel' ? 'nk-novo' : tab === 'agenda' ? 'ag-novo' : tab === 'oferta' ? 'oa-lead' : 'novo'; fab.setAttribute('aria-label', tab === 'nickel' ? 'Novo imóvel' : tab === 'agenda' ? 'Novo compromisso' : tab === 'oferta' ? 'Novo lead' : 'Novo cliente'); }
   if (tab === 'pareceres') { renderPareceres(); carregaPareceres(); }
   if (tab === 'imoveis' || tab === 'locacao' || tab === 'retrofit') renderImoveis();
+  if (tab === 'site') { const u = SITE_URL(); $('#site-link').textContent = u; if (!$('#site-if').src) $('#site-if').src = 'imoveis/'; }
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   window.scrollTo(0, 0);
 }
@@ -6569,6 +6589,8 @@ document.addEventListener('click', e => {
     case 'i-quartos': filtroI().quartos = +v; filtroI().n = I_PASSO; renderImoveis(); break;
     case 'i-vagas': filtroI().vagas = +v; filtroI().n = I_PASSO; renderImoveis(); break;
     case 'i-mais': filtroI().n += I_PASSO; renderImoveisLista(); break;
+    case 'site-copia': copiarTexto(SITE_URL()).then(() => toast('Link do site copiado'), () => toast('Não consegui copiar o link')); break;
+    case 'site-zap': window.open('https://wa.me/?text=' + encodeURIComponent('Aqui estão os imóveis que tenho à venda. Escolha os que gostar que eu organizo a visita:\n' + SITE_URL()), '_blank', 'noopener'); break;
     case 'tema': $('#menu-tema').classList.toggle('hidden'); break;
     case 'tema-set': aplicaTema(v); lsSet('carteira_tema', v); menu.classList.add('hidden'); $('#menu-tema').classList.add('hidden'); break;
     case 'm-e': ui.m.e = v; renderMetricas(); break;
@@ -6674,7 +6696,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-13b';
+const VERSAO = '2026-12-13c';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
