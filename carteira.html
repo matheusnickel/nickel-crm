@@ -30,7 +30,7 @@ try { const t = JSON.parse(localStorage.getItem('carteira_tema')); if (t === 'or
   --ink:#2c2e33; --onink:#fff;
   --or:#e0662c; --or-h:#c9551f; --or2:#b8521f; --orbg:#fcece2; --orline:rgba(224,102,44,.3);
   --tq:#7cc1ba; --tq2:#3f8c84; --tqbg:#e4f3f1;
-  --ok:#3f8c84; --okbg:#e4f3f1; --warn:#a6751c; --warnbg:#f8eed8; --red:#b4474b; --redbg:#f8e3e2;
+  --ok:#3f8c84; --okbg:#e4f3f1; --warn:#a6751c; --warnbg:#f8eed8; --red:#b4474b; --redbg:#f8e3e2; --mo:#cc7424; --mobg:#fbeddf;
   --sh1:0 1px 2px rgba(40,42,46,.04),0 6px 18px -10px rgba(40,42,46,.14);
   --sh2:0 2px 4px rgba(40,42,46,.04),0 24px 48px -18px rgba(40,42,46,.22);
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
@@ -458,21 +458,22 @@ button.hb-l:hover .hb-r{color:var(--tq2)}
 .tri-ant{align-self:flex-start;font-size:13.5px}
 .tri-sug{font-size:13.5px;color:var(--text2);padding:2px 2px 0}
 .tri-sug b{color:var(--text)}
-.tri-bs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tri-bs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tri-b{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:13px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card)}
 .tri-b b{font-size:16px;font-weight:700}
 .tri-b small{font-size:12px;color:var(--muted);line-height:1.35}
 .tri-b em{position:absolute;top:-9px;right:10px;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--onink);border-radius:99px;padding:2px 8px}
-.tri-b.t-cqq b{color:var(--red)}.tri-b.t-cq b{color:var(--tq2)}.tri-b.t-st b{color:var(--warn)}
+.tri-b.t-cqq b{color:var(--red)}.tri-b.t-cqm b{color:var(--mo)}.tri-b.t-cq b{color:var(--tq2)}.tri-b.t-st b{color:var(--warn)}
 .tri-b.t-cqq:hover,.tri-b.t-cqq.sug{border-color:var(--red);background:var(--redbg)}
 .tri-b.t-cq:hover,.tri-b.t-cq.sug{border-color:var(--tq);background:var(--tqbg)}
+.tri-b.t-cqm:hover,.tri-b.t-cqm.sug{border-color:var(--mo);background:var(--mobg)}
 .tri-b.t-st:hover,.tri-b.t-st.sug,.tri-b.t-st.on{border-color:#e0b25a;background:var(--warnbg)}
 .tri-nav{display:flex;justify-content:space-between;gap:10px;padding-top:2px}
 .tri-fim{display:flex;flex-direction:column;gap:16px;align-items:flex-start;font-size:14.5px}
 .tri-tot{display:flex;gap:10px}
 .tri-tot span{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--muted)}
 .tri-tot b{font-size:24px;font-weight:300}
-.tri-tot .t-cqq b{color:var(--red)}.tri-tot .t-cq b{color:var(--tq2)}.tri-tot .t-st b{color:var(--warn)}
+.tri-tot .t-cqq b{color:var(--red)}.tri-tot .t-cqm b{color:var(--mo)}.tri-tot .t-cq b{color:var(--tq2)}.tri-tot .t-st b{color:var(--warn)}
 .stp{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--warnbg);border-radius:12px}
 .stp .lbl{margin:0}
 .stp-d{display:flex;align-items:center;gap:10px;font-size:13px}
@@ -494,14 +495,14 @@ button.hb-l:hover .hb-r{color:var(--tq2)}
 .modo button{padding:6px 14px;font-size:13px;font-weight:600;color:var(--text2)}
 .modo button.on{background:var(--ink);color:var(--onink)}
 .kjump{display:none}
-.kb{display:grid;grid-template-columns:repeat(5,minmax(205px,1fr));gap:12px;align-items:stretch;min-height:420px;overflow-x:auto;padding-bottom:6px}
+.kb{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:12px;align-items:stretch;min-height:420px;overflow-x:auto;padding-bottom:6px}
 .kcol{background:var(--bg2);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;border-top:3px solid var(--faint);transition:background .15s,box-shadow .15s}
 .kcol.over{background:var(--tqbg);box-shadow:0 0 0 2px var(--tq) inset}
 .kcol header{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:4px 4px 2px}
 .kcol header b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text)}
 .kcol header .n{font-size:12px;font-weight:700;color:var(--text2);background:var(--card);border-radius:99px;padding:0 9px;align-self:start;line-height:1.7}
 .kcol header small{grid-column:1 / -1;font-size:12px;color:var(--muted);line-height:1.35}
-.k-cq{border-top-color:var(--tq)}.k-cqq{border-top-color:var(--red)}
+.k-cq{border-top-color:var(--tq)}.k-cqm{border-top-color:var(--mo)}.k-cqq{border-top-color:var(--red)}
 .chip.drop-st.over{background:var(--warnbg);border-color:#e0b25a;color:var(--warn);box-shadow:0 0 0 3px rgba(224,178,90,.35)}.k-visita{border-top-color:var(--or)}.k-proposta{border-top-color:var(--ink)}
 .kl{display:flex;flex-direction:column;gap:8px}
 .kv{font-size:13px;color:var(--muted);padding:6px 4px}
@@ -516,12 +517,12 @@ button.hb-l:hover .hb-r{color:var(--tq2)}
 .kcard .kt{font-size:11.5px;font-weight:600;color:var(--or2)}
 .kcard .kd{font-size:11px;color:var(--faint)}
 .kcard .kv2{font-size:12px;font-weight:600;color:var(--or2);line-height:1.35}
-.pill.et-qual{background:var(--bg2);color:var(--text2)}.pill.et-standby{background:var(--warnbg);color:var(--warn)}.pill.et-cqq{background:var(--redbg);color:var(--red)}.pill.et-cq{background:var(--tqbg);color:var(--tq2)}
+.pill.et-qual{background:var(--bg2);color:var(--text2)}.pill.et-standby{background:var(--warnbg);color:var(--warn)}.pill.et-cqq{background:var(--redbg);color:var(--red)}.pill.et-cqm{background:var(--mobg);color:var(--mo)}.pill.et-cq{background:var(--tqbg);color:var(--tq2)}
 .pill.et-visita{background:var(--orbg);color:var(--or2)}.pill.et-proposta{background:var(--ink);color:var(--onink)}
-.etseg{display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.etseg{display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));border:1px solid var(--line2);border-radius:10px;overflow:hidden}
 .etseg button{padding:10px 4px;font-size:12.5px;font-weight:600;color:var(--text2);border-left:1px solid var(--line2);line-height:1.25}
 .etseg button:first-child{border-left:none}
-.etseg button.on.et-qual{background:var(--text2);color:#fff}.etseg button.on.et-cqq{background:var(--red);color:#fff}.etseg button.on.et-cq{background:var(--tq);color:#fff}
+.etseg button.on.et-qual{background:var(--text2);color:#fff}.etseg button.on.et-cqq{background:var(--red);color:#fff}.etseg button.on.et-cqm{background:var(--mo);color:#fff}.etseg button.on.et-cq{background:var(--tq);color:#fff}
 .etseg button.on.et-visita{background:var(--or);color:#fff}.etseg button.on.et-proposta{background:var(--ink);color:var(--onink)}
 
 /* parecer de mercado */
@@ -691,7 +692,7 @@ button.pcs:hover{border-color:var(--tq)}
   --ink:#f4f6fb; --onink:#0a1530;
   --or:#ff5a1f; --or-h:#ff7a3d; --or2:#ff8a3d; --orbg:rgba(255,90,31,.14); --orline:rgba(255,122,61,.5);
   --tq:#ff6a2b; --tq2:#ff9a5c; --tqbg:rgba(255,106,43,.14);
-  --ok:#3ddc97; --okbg:rgba(61,220,151,.13); --warn:#ffc65c; --warnbg:rgba(255,198,92,.13); --red:#ff6b78; --redbg:rgba(255,107,120,.12);
+  --ok:#3ddc97; --okbg:rgba(61,220,151,.13); --warn:#ffc65c; --warnbg:rgba(255,198,92,.13); --red:#ff6b78; --redbg:rgba(255,107,120,.12); --mo:#ffa354; --mobg:rgba(255,163,84,.13);
   --sh1:0 1px 2px rgba(0,0,0,.3); --sh2:0 24px 48px -18px rgba(0,0,0,.7);
   --topbg:rgba(5,11,26,.86); --dupt:#ffd58a;
   color-scheme:dark;
@@ -912,10 +913,10 @@ nav.bnav button{min-width:0}
   .kb::-webkit-scrollbar{display:none}
   .kcol{scroll-snap-align:start}
   .kcard{cursor:pointer}
-  .kjump{display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+  .kjump{display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:5px;margin-bottom:10px}
   .kjump button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:10px;background:var(--card);border:1px solid var(--line2);font-size:11.5px;font-weight:600;color:var(--text2);border-top:3px solid var(--faint)}
   .kjump button span{font-size:17px;font-weight:300;color:var(--text)}
-  .kjump .et-cq{border-top-color:var(--tq)}.kjump .et-cqq{border-top-color:var(--red)}.kjump .et-visita{border-top-color:var(--or)}.kjump .et-proposta{border-top-color:var(--ink)}
+  .kjump .et-cq{border-top-color:var(--tq)}.kjump .et-cqq{border-top-color:var(--red)}.kjump .et-cqm{border-top-color:var(--mo)}.kjump .et-visita{border-top-color:var(--or)}.kjump .et-proposta{border-top-color:var(--ink)}
   .pfx{grid-template-columns:minmax(0,1fr)}
   .pfx div{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}
   .m-card{padding:16px}
@@ -1203,7 +1204,9 @@ const SITUACOES = [['r', 'Imóveis prontos'], ['p', 'Imóveis na planta']];
 // Standby saiu do quadro e virou um filtro ao lado de Ativos (fica fora do quadro e da lista de quem precisa de imóvel)
 const ETAPAS = [
   ['qual', 'Qualificando', 'Qualificando', 'Lead que acabou de entrar: entendendo o que ele busca'],
-  ['cq', 'Conversa qualificada fria', 'CQ fria', 'Recebe imóveis, mas sem pressa de comprar'],
+  ['cq', 'Conversa qualificada fria', 'CQ fria', 'Lead normal, mas frio: não responde ou some'],
+  // 14/12 (pedido dele): morna = responde de vez em quando, "daquele jeitão"; fica entre a fria e a quente
+  ['cqm', 'Conversa qualificada morna', 'CQ morna', 'Responde de vez em quando: manter o contato'],
   ['cqq', 'Conversa qualificada quente', 'CQ quente', 'Quer comprar logo: é onde dar mais atenção'],
   ['visita', 'Visita', 'Visita', 'Visita agendada ou feita'],
   ['proposta', 'Proposta', 'Proposta', 'Proposta ou negociação em andamento'],
@@ -1765,7 +1768,7 @@ const novosPara = c => carregados && c.status === 'ativo' ? j8Match(c).todos.fil
 // (os imóveis Nickel publicados nos últimos 7 dias também contam: são dele, ele quer mandar logo)
 const novosUltima = c => novosPara(c).filter(i => (ULTIMA_ENT && i.ent === ULTIMA_ENT) || (i.src === 'nickel' && (diasNovo(i) ?? 99) <= 7));
 // para quem enviar um imóvel: clientes ativos com esse perfil que ainda não receberam; CQ quente e quem está mais adiante primeiro
-const ET_PRIO = ['cqq', 'proposta', 'visita', 'cq', 'qual', 'standby'];
+const ET_PRIO = ['cqq', 'proposta', 'visita', 'cqm', 'cq', 'qual', 'standby'];
 function quemQuer(i) {
   const l = clientes.filter(c => c.status === 'ativo' && j8Score(c, i) >= 0 && !saiDosNovos(c, i))
     .sort((a, b) => (ET_PRIO.indexOf(a.etapa) - ET_PRIO.indexOf(b.etapa)) || a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -2754,6 +2757,7 @@ function redesenhaCartoes() {
 const FILTROS = [
   ['ativos', 'Ativos', c => c.status === 'ativo' && !emStandby(c)],
   ['quente', 'Quente', c => c.status === 'ativo' && c.etapa === 'cqq'],
+  ['morna', 'Morna', c => c.status === 'ativo' && c.etapa === 'cqm'],
   ['fria', 'Fria', c => c.status === 'ativo' && c.etapa === 'cq'],
   ['standby', 'Standby', c => c.status === 'ativo' && emStandby(c)],
   ['arquivado', 'Arquivados', c => c.status === 'arquivado'],
@@ -4654,9 +4658,9 @@ function vzEntende(texto, ctx, semAlt) {
   }
 
   // 5) etapa (para pergunta sobre clientes)
-  if (/\bquentes?\b/.test(s)) Q.etapas = ['cqq']; else if (/\bfri[oa]s?\b/.test(s)) Q.etapas = ['cq']; else if (/\bstand ?by\b/.test(s)) Q.etapas = ['standby']; else if (/\barquivad[oa]s?\b/.test(s)) Q.etapas = ['arquivado'];
+  if (/\bquentes?\b/.test(s)) Q.etapas = ['cqq']; else if (/\bmorn[oa]s?\b/.test(s)) Q.etapas = ['cqm']; else if (/\bfri[oa]s?\b/.test(s)) Q.etapas = ['cq']; else if (/\bstand ?by\b/.test(s)) Q.etapas = ['standby']; else if (/\barquivad[oa]s?\b/.test(s)) Q.etapas = ['arquivado'];
 
-  if (alt) { const e = [['quente', 'cqq'], ['fri[oa]', 'cq'], ['stand ?by', 'standby'], ['visita', 'visita'], ['proposta', 'proposta'], ['qualificando', 'qual']].find(([r]) => new RegExp('\\b(?:para|pra|pro|como|em|no|na|a|e) (?:o |a |cq |conversa qualificada |cliente )*' + r + '\\b|\\bcq ' + r + '\\b').test(s)); Q.etapas = e ? [e[1]] : null; if (!Q.etapas) delete Q.etapas; }
+  if (alt) { const e = [['quente', 'cqq'], ['morn[oa]', 'cqm'], ['fri[oa]', 'cq'], ['stand ?by', 'standby'], ['visita', 'visita'], ['proposta', 'proposta'], ['qualificando', 'qual']].find(([r]) => new RegExp('\\b(?:para|pra|pro|como|em|no|na|a|e) (?:o |a |cq |conversa qualificada |cliente )*' + r + '\\b|\\bcq ' + r + '\\b').test(s)); Q.etapas = e ? [e[1]] : null; if (!Q.etapas) delete Q.etapas; }
 
   // 6) o que ele quer: cliente aberto, lista de clientes ou imóveis
   const criterio = !!(Q.tipos.length || Q.bairros.length || Q.cidades.length || Q.q || Q.s || Q.preco || Q.area || Q.emp || Q.rua || Q.terreno);
@@ -5151,7 +5155,7 @@ function vzBuscaClientes(Q) {
   if (Q.mo) crit.push(c => [c.mobilia.some(m => Q.mo.includes(m)) ? 1 : c.mobilia.length ? 0 : .5, 'mobiliado']);
   if (Q.itens.some(x => x.k === 'churrasqueira')) crit.push(c => [c.opcionais.includes('ch') || norm(c.obs).includes('churrasq') ? 1 : 0, 'churrasqueira']);
   const r = pool.map(c => { const ns = crit.map(f => f(c)); return { c, n: crit.length ? ns.reduce((t, x) => t + x[0], 0) / crit.length : 1, porque: ns.map(x => [x[0] === 1 ? 'ok' : x[0] ? 'meio' : 'nao', x[1]]) }; });
-  const ET = ['cqq', 'proposta', 'visita', 'cq', 'qual', 'standby'], peso = x => (x.c.status === 'arquivado' ? 9 : ET.indexOf(x.c.etapa));
+  const ET = ['cqq', 'proposta', 'visita', 'cqm', 'cq', 'qual', 'standby'], peso = x => (x.c.status === 'arquivado' ? 9 : ET.indexOf(x.c.etapa));
   r.sort((a, b) => b.n - a.n || peso(a) - peso(b) || a.c.nome.localeCompare(b.c.nome, 'pt-BR'));
   // tipo e bairro errados não entram nem em "parte", a não ser que sobre muito pouco
   const l = r.filter(x => x.n >= .999), parte = r.filter(x => x.n < .999 && x.n >= (crit.length > 2 ? .6 : .5)).slice(0, 12);
@@ -5610,7 +5614,7 @@ function salvarVisita(id) {
   const v = i ? { id: newId('v'), data: f.data, k: i.k, tipo: i.rot || i.t || '', bairro: i.b || '', nome: i.e || '', valor: i.p || 0, link: i.u || '', src: i.src, txt: '' }
     : { id: newId('v'), data: f.data, k: '', tipo: '', bairro: '', nome: '', valor: 0, link: '', src: '', txt: f.txt };
   // quem estava antes da Visita (Qualificando, CQ fria, CQ quente ou standby) vai para Visita
-  const sobe = c.status === 'ativo' && ['qual', 'cq', 'cqq', 'standby'].includes(c.etapa) ? { etapa: 'visita', etapaEm: nowLocal() } : {};
+  const sobe = c.status === 'ativo' && ['qual', 'cq', 'cqm', 'cqq', 'standby'].includes(c.etapa) ? { etapa: 'visita', etapaEm: nowLocal() } : {};
   ui.vis = null;
   saveClient(Object.assign({}, c, { visitas: c.visitas.concat([v]) }, sobe));
   toast(`Visita registrada${sobe.etapa ? `. ${nomeProprio(firstName(c.nome))} foi para Visita` : ''}.`);
@@ -5620,7 +5624,7 @@ function salvarVisita(id) {
 // O sistema não lê o WhatsApp: a triagem mostra um cliente por vez (o que procura, o que já recebeu, visitas), com uma
 // sugestão pelos dados, e o Matheus confirma com um toque depois de olhar a conversa. Quem foi classificado sai da fila
 // e volta para ela 30 dias depois (revisão do mês); standby com data de retomar no futuro não volta antes da data.
-const TRI_ETAPAS = ['qual', 'cq', 'cqq', 'standby'];
+const TRI_ETAPAS = ['qual', 'cq', 'cqm', 'cqq', 'standby'];
 const TRI_REVISA = 30;
 function filaTriagem() {
   const h = hojeISO(), pul = (ui.tri && ui.tri.pulados) || [];
@@ -5632,7 +5636,7 @@ function filaTriagem() {
   // depois: CQ quente, CQ fria, Qualificando e por último o standby; dentro de cada um, quem recebeu imóvel mais
   // recentemente primeiro (é a conversa que está no topo do WhatsApp)
   return l.sort((a, b) => nv.get(a.id) - nv.get(b.id)
-    || ['cqq', 'cq', 'qual', 'standby'].indexOf(a.etapa) - ['cqq', 'cq', 'qual', 'standby'].indexOf(b.etapa)
+    || ['cqq', 'cqm', 'cq', 'qual', 'standby'].indexOf(a.etapa) - ['cqq', 'cqm', 'cq', 'qual', 'standby'].indexOf(b.etapa)
     || ((diasSemEnvio(a) ?? 1e6) - (diasSemEnvio(b) ?? 1e6)));
 }
 // sugestão pelos dados que existem (envios, visitas, cadastro); o que está no WhatsApp só ele sabe
@@ -5642,6 +5646,7 @@ function sugereTemp(c) {
   const ab = ultimaAbertura(c); // 19/11: abriu um link de imóvel na última semana = está olhando
   if (ab && Date.now() - new Date(ab.quando) < 7 * 864e5) return ['cqq', `Abriu o link de um imóvel ${quandoAbriu(ab.quando)}`];
   if (c.etapa === 'cqq') return ['cqq', 'Já estava em CQ quente'];
+  if (c.etapa === 'cqm') return ['cqm', 'Já estava em CQ morna'];
   if (env14 >= 3) return ['cqq', `Recebeu ${env14} imóveis nas últimas 2 semanas`];
   if (c.etapa === 'standby') return ['standby', 'Já estava em standby'];
   if (sem !== null && sem > 30) return ['standby', `Há ${sem} dias sem receber imóvel`];
@@ -5649,7 +5654,7 @@ function sugereTemp(c) {
   if (sem === null) return ['cq', 'Lead novo, ainda não recebeu imóvel'];
   return ['cq', 'Recebe imóveis, sem sinal de urgência'];
 }
-const TEMP = { cqq: ['Quente', 'Quer comprar nos próximos meses e responde. Recebe imóvel toda semana.'], cq: ['Fria', 'Quer comprar, mas sem pressa. Recebe imóvel quando aparecer algo muito bom.'], standby: ['Standby', 'Não compra agora. Fica parado até a data de retomar.'] };
+const TEMP = { cqq: ['Quente', 'Direcionado: quer comprar e responde. Recebe imóvel toda semana.'], cqm: ['Morna', 'Responde de vez em quando. Manter o contato com o que fizer sentido.'], cq: ['Fria', 'Lead normal, mas não responde. Recebe só o que for muito bom.'], standby: ['Standby', 'Não compra agora. Fica parado até a data de retomar.'] };
 // datas prontas para retomar o standby
 function opcoesRetomar() {
   const d = new Date(), mais = m => { const x = new Date(d.getFullYear(), d.getMonth() + m, d.getDate()); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
@@ -5685,7 +5690,7 @@ function renderTriagem() {
     const n = k => clientes.filter(x => x.status === 'ativo' && x.etapa === k).length;
     const np = t.pulados.length;
     $('#sheet').innerHTML = topo + `<div class="sh-b"><div class="tri-fim"><p>${np ? `Pronto. ${np} ${plural(np, 'cliente pulado ficou', 'clientes pulados ficaram')} para depois: ${plural(np, 'aparece', 'aparecem')} de novo da próxima vez que você abrir a revisão.` : 'Todos os clientes ativos estão classificados.'} Cada um volta para cá 30 dias depois da revisão (os de standby, só na data de retomar).</p>
-      <div class="tri-tot"><span class="t-cqq"><b>${n('cqq')}</b>Quente</span><span class="t-cq"><b>${n('cq')}</b>Fria</span><span class="t-st"><b>${n('standby')}</b>Standby</span></div>
+      <div class="tri-tot"><span class="t-cqq"><b>${n('cqq')}</b>Quente</span><span class="t-cqm"><b>${n('cqm')}</b>Morna</span><span class="t-cq"><b>${n('cq')}</b>Fria</span><span class="t-st"><b>${n('standby')}</b>Standby</span></div>
       <button class="btn-ghost" data-act="close">Fechar</button></div></div>`;
     return;
   }
@@ -5708,7 +5713,7 @@ function renderTriagem() {
     </div>
     ${triNovos(c)}
     <div class="tri-sug">Sugestão: <b>${TEMP[sug][0]}</b> · ${esc(porque)}</div>
-    <div class="tri-bs">${btn('cqq')}${btn('cq')}${btn('standby')}</div>
+    <div class="tri-bs">${btn('cqq')}${btn('cqm')}${btn('cq')}${btn('standby')}</div>
     ${t.st ? stPicker(t.st, 'tri') : ''}
     <div class="tri-nav">${t.hist.length ? '<button class="link" data-act="tri-voltar">← Voltar ao anterior</button>' : '<span></span>'}<button class="link" data-act="tri-pular">Pular (ainda não sei)</button></div>
   </div>`;
@@ -6710,7 +6715,7 @@ function aplicaTema(t) {
 aplicaTema(lsGet('carteira_tema', 'claro'));
 
 // versão nova publicada: recarrega sozinho (o iPhone guarda a página antiga, principalmente o atalho da tela inicial)
-const VERSAO = '2026-12-14a';
+const VERSAO = '2026-12-14b';
 async function confereVersao() {
   try {
     const r = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' });
