@@ -6,7 +6,7 @@
 // Roda à mão: node scripts/zireh-import.mjs
 import { writeFile, readdir, unlink, mkdir, readFile } from 'node:fs/promises';
 
-const SITE = 'https://www.zireh.com.br';
+const SITE = 'https://zireh.com.br'; // em dez/2026 o site passou a redirecionar o www para o endereço sem www
 const HEAD = { headers: { 'User-Agent': 'Mozilla/5.0 (CarteiraNickel)', 'Accept-Encoding': 'gzip' } };
 const OUT = new URL('../dados/zireh.json', import.meta.url);
 const DIR = new URL('../dados/zireh/', import.meta.url);
@@ -63,7 +63,7 @@ const lista = new Map(); // código -> endereço do anúncio
 for (const ordem of ['valor_desc', 'area_desc', 'recentes', 'valor_asc']) {
   for (let ini = 0; ini < 20000; ini += 10) {
     const html = await pega(`${SITE}/imoveis/busca?pg=prontos&ordem=${ordem}&orig_pg=prontos&pag_f=${ini}`);
-    const links = [...html.matchAll(/href="(https:\/\/www\.zireh\.com\.br\/imovel\/venda\/[^"]*?-(\d+)-(\d+))"/g)];
+    const links = [...html.matchAll(/href="(https:\/\/(?:www\.)?zireh\.com\.br\/imovel\/venda\/[^"]*?-(\d+)-(\d+))"/g)];
     if (!links.length) break;
     links.forEach(m => { if (!lista.has(m[3])) lista.set(m[3], m[1]); });
     await espera(150);
